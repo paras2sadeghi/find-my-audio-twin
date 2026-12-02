@@ -38,7 +38,12 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 va
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.07);display:grid;place-items:center;cursor:pointer}
 .ib[disabled]{visibility:hidden}
 .word{justify-self:center;font:700 13px var(--b);letter-spacing:.02em;color:#fff}
-.unoff{justify-self:end;font-size:10px;color:rgba(255,255,255,.4)}
+.info{justify-self:end;background:none!important;opacity:.45}.spi{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+.bigage{width:100%;background:none;border:0;outline:none;text-align:center;font:800 128px/1 var(--h,Archivo);font-stretch:125%;color:var(--lime);caret-color:var(--lime);padding:20px 0 6px;color-scheme:dark}.bigage:focus,.bigage:focus-visible{outline:none!important;box-shadow:none!important}.bigage{border-bottom:3px solid rgba(205,245,100,.35)!important;max-width:220px;display:block;margin:10px auto 14px}.bigage:focus{border-bottom-color:var(--lime)!important}.bigage::placeholder{color:rgba(205,245,100,.22)}
+.agehint{text-align:center;color:var(--mute);font-size:14px;margin:0}
+.agego{margin:26px auto 0;display:block;min-width:180px}.agego[disabled]{opacity:.3}
+.shotrow{display:flex;align-items:center;gap:12px;margin-top:22px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);position:relative;cursor:pointer;text-align:left}.shotrow input{position:absolute;inset:0;opacity:0;cursor:pointer}.shotrow .ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--lime);display:grid;place-items:center}.shotrow b{display:block;font:700 15px var(--b);color:#fff}.shotrow small{color:var(--mute);font-size:12.5px}
+.about{max-width:340px;text-align:left!important;line-height:1.5}.about b{color:#fff}
 .prog{height:2px;border-radius:2px;background:rgba(255,255,255,.1);margin:12px 4px 0;overflow:hidden;transition:opacity .3s}
 .prog b{display:block;height:100%;width:0;background:var(--lime);transition:width .4s}
 .pg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(104px + env(safe-area-inset-top)) 26px calc(120px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
@@ -154,8 +159,8 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
  <div class="top">
   <div class="bar">
    <button class="ib" id="back" aria-label="Back" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-   <span class="word">Audio Twin Finder</span>
-   <span class="unoff">Unofficial</span>
+   <span class="word"><img class="spi" src="/spotify-icon.png" alt="" onerror="this.remove()">Audio Twin Finder</span>
+   <button class="ib info" id="infoB" aria-label="About this site"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
   </div>
   <div class="prog" id="prog"><b id="progB"></b></div>
  </div>
@@ -169,18 +174,11 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
   <p class="live rv" id="live" hidden><i></i><span id="liveN"></span></p>
  </section>
 
- <!-- start -->
- <section class="pg" data-id="start">
-  <h2 class="H H2 rv">Got your Audio Twin screenshot?</h2>
-  <p class="sub rv">The screen that says "Don't freak out, but you have a twin". We'll read it for you.</p>
-  <label class="drop rv"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span><b>Upload screenshot</b><small>Read on your phone. Never uploaded anywhere.</small><input type="file" id="file" accept="image/*" multiple aria-label="Upload your Audio Twin screenshot"></label>
+ <!-- twin questions -->
+ <section class="pg" data-id="tw_city" data-q="city" data-who="tw"><h2 class="H H2 rv">Where's your twin?</h2><p class="sub">The city on your Audio Twin card.</p><div class="ans"></div><label class="shotrow rv"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span><span><b>Or upload your Audio Twin screenshot</b><small>We'll fill everything in. Read on your phone only.</small></span><input type="file" id="file" accept="image/*" multiple aria-label="Upload your Audio Twin screenshot"></label>
   <div class="reading" id="reading"><div class="spin"></div><span id="rlabel">Reading your screenshot…</span></div>
   <p class="msg" id="rmsg" role="status"></p>
-  <button class="skip rv" data-start>No screenshot? Type it in</button>
  </section>
-
- <!-- twin questions -->
- <section class="pg" data-id="tw_city" data-q="city" data-who="tw"><h2 class="H H2 rv">Where's your twin?</h2><p class="sub">The city on your Audio Twin card.</p><div class="ans"></div></section>
  <section class="pg" data-id="tw_age" data-q="age" data-who="tw"><h2 class="H H2 rv">How old are they?</h2><div class="ans"></div></section>
  <section class="pg" data-id="tw_sign" data-q="sign" data-who="tw"><h2 class="H H2 rv">Their star sign?</h2><div class="ans"></div></section>
  <section class="pg" data-id="tw_time" data-q="time" data-who="tw"><h2 class="H H2 rv">When do they usually listen?</h2><div class="ans"></div></section>
@@ -218,8 +216,7 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
  <section class="pg" data-id="result" data-globe="pair">
   <div id="rBody" style="width:100%"></div>
   <div style="flex:1;min-height:230px"></div>
-  <p class="legal">Independent fan project. Not affiliated with Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
-  <p class="links"><button class="lnk" data-goto="card">Edit my cards</button> · <button class="lnk" id="del">Remove me</button> · <button class="lnk" id="how">How it works</button></p>
+    <p class="links"><button class="lnk" data-goto="card">Edit my cards</button> · <button class="lnk" id="del">Remove me</button> · <button class="lnk" id="how">How it works</button></p>
 
  </section>
 
@@ -231,6 +228,10 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
   <img id="shrImg" alt="Your Audio Twin story">
   <p>Post it so your twin can find you. The link is on the image.</p>
   <div class="acts"><button class="btn lime" id="shrGo">Share</button><button class="btn ghost" id="shrSave">Save image</button><button class="skip" id="shrCopy" style="margin:0">Copy link</button></div>
+ </div>
+ <div class="shr" id="info" role="dialog" aria-modal="true" aria-label="About">
+  <button class="ib x" id="infoX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="about"><p><b>How it works.</b> You add what Wrapped showed about your twin, plus the same things about you. When your twin does the same, your two cards describe each other and we connect you.</p><p style="margin-top:12px"><b>Privacy.</b> Screenshots are read on your phone and never uploaded. Only the card details and the handle you choose are saved, and you can remove them anytime.</p><p style="margin-top:12px"><b>Legal.</b> Independent fan project, not affiliated with or endorsed by Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p></div>
  </div>
  <div class="toast" id="toast" role="status"></div>
 </div>
@@ -248,7 +249,7 @@ const YEARS=[];for(let y=new Date().getFullYear();y>=2008;y--)YEARS.push(String(
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const PG=Object.fromEntries([...document.querySelectorAll(".pg")].map(p=>[p.dataset.id,p]));
-const FLOW=["intro","start","tw_city","tw_age","tw_sign","tw_time","tw_year","song","card","me_city","me_age","me_sign","contact","result"];
+const FLOW=["intro","tw_city","tw_age","tw_sign","tw_time","tw_year","song","card","me_city","me_age","me_sign","contact","result"];
 const S={tw_city:null,tw_age:"",tw_sign:"",tw_time:"",tw_year:"",me_city:null,me_age:"",me_sign:"",song:null,id:null,token:null,cur:"intro"};
 let ret=null,hist=[];
 const cityLabel=c=>c?[c.name,c.country].filter(Boolean).join(", "):"";
@@ -289,7 +290,7 @@ function setGlobe(mode){G.mode=mode||"";G.arc=null;G.hot=[];G.pinned=false;
 // ---------- question screens
 function build(id){const p=PG[id],q=p.dataset.q,who=p.dataset.who,key=id,A=p.querySelector(".ans");if(!A||!q)return;
  if(q==="city"||q==="song"){A.innerHTML=`<input class="search" id="in_${id}" placeholder="${q==="song"?"Search the song or artist":"Start typing a city"}" autocomplete="off" aria-label="${q==="song"?"Search song":"Search city"}"><ul class="res" id="ls_${id}" role="listbox"></ul>${p.hasAttribute("data-optional")?`<button class="skip" data-skip>Skip this</button>`:""}`;wireSearch(id,q==="song"?"song":"city")}
- else if(q==="age"){let b="";for(let a=13;a<=75;a++)b+=`<button type="button" data-v="${a}">${a}</button>`;A.innerHTML=`<div class="choice c5">${b}</div>`}
+ else if(q==="age"){A.innerHTML=`<input class="bigage" id="in_${id}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" autocomplete="off" aria-label="Age"><p class="agehint">Type the number from the card</p><button type="button" class="btn lime agego" data-agego disabled>Next</button>`}
  else if(q==="sign")A.innerHTML=`<div class="choice c3">${SIGNS.map(([n,g])=>`<button type="button" data-v="${n}"><span>${g}</span>${n}</button>`).join("")}</div>${who==="me"?`<div class="bd"><label for="bd">Only know your birthday?</label><input id="bd" type="date"></div>`:""}`;
  else if(q==="time")A.innerHTML=`<div class="choice rows">${TIMES.map(n=>`<button type="button" data-v="${n}">${n}</button>`).join("")}</div>`;
  else if(q==="year")A.innerHTML=`<div class="choice c4">${YEARS.map(n=>`<button type="button" data-v="${n}">${n}</button>`).join("")}</div><button class="skip" data-skip>It wasn't shown</button>`;
@@ -300,7 +301,10 @@ document.addEventListener("click",e=>{const p=e.target.closest(".pg.on");if(!p)r
  const v=e.target.closest(".choice button");if(v){S[id]=v.dataset.v;pressed(id);save();setTimeout(advance,220);return}
  const d=e.target.closest(".age button");if(d){const i=$("in_"+id);i.value=Math.max(10,Math.min(99,parseInt(i.value||"25",10)+ +d.dataset.d));S[id]=i.value;save();updFoot();return}
  if(e.target.closest("[data-skip]")){if(id==="song")S.song=null;else S[id]="";save();advance()}});
-document.addEventListener("input",e=>{const m=e.target.id.match(/^in_(tw_age|me_age)$/);if(m){S[m[1]]=e.target.value.replace(/\D/g,"").slice(0,2);updFoot();save()}});
+const ageOK=v=>+v>=13&&+v<=99;let ageT;
+document.addEventListener("input",e=>{const m=e.target.id.match(/^in_(tw_age|me_age)$/);if(!m)return;const v=e.target.value.replace(/\D/g,"").slice(0,2);e.target.value=v;S[m[1]]=ageOK(v)?v:"";PG[m[1]].querySelector("[data-agego]").disabled=!ageOK(v);save();clearTimeout(ageT);if(v.length===2&&ageOK(v))ageT=setTimeout(()=>{if(S.cur===m[1]){e.target.blur();advance()}},650)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&/^in_(tw|me)_age$/.test(e.target.id)&&S[S.cur]){clearTimeout(ageT);e.target.blur();advance()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-agego]")&&S[S.cur]){clearTimeout(ageT);advance()}});
 document.addEventListener("change",e=>{if(e.target.id==="bd"){const d=new Date(e.target.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate(),cut=[20,19,21,20,21,21,23,23,23,23,22,22],i=(day>=cut[m-1]?m:m-1+12)%12;S.me_sign=SIGNS[[9,10,11,0,1,2,3,4,5,6,7,8][i]][0];pressed("me_sign");save();toast(`You're a ${S.me_sign}`);setTimeout(advance,500)}});
 function wireSearch(id,type){const q=$("in_"+id),list=$("ls_"+id);let t=null,seq=0,items=[],idx=-1;
  const row=it=>type==="song"?`${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span><b>${esc(it.title)}</b><small>${esc(it.artist)}</small></span>`:`<span><b>${esc(it.name)}</b><small>${esc([it.region,it.country].filter(Boolean).join(", "))}</small></span>`;
@@ -330,7 +334,8 @@ const REQ={tw_city:()=>!!S.tw_city,tw_age:()=>!!S.tw_age,tw_sign:()=>!!S.tw_sign
 const TWIN=["tw_city","tw_age","tw_sign","tw_time"];
 function show(id,dir=1){const prev=S.cur;S.cur=id;Object.entries(PG).forEach(([k,p])=>{p.classList.toggle("on",k===id);p.classList.toggle("left",k!==id&&dir<0)});
  const p=PG[id];p.scrollTop=0;
- if(p.querySelector(".choice")){pressed(id);if(p.dataset.q==="age"){const b=p.querySelector(`[data-v="${S[id]||22}"]`);b&&setTimeout(()=>b.scrollIntoView({block:"center"}),30)}}
+ if(p.querySelector(".choice"))pressed(id);
+ if(p.dataset.q==="age"){const ai=$("in_"+id);ai.value=S[id]||"";p.querySelector("[data-agego]").disabled=!S[id];setTimeout(()=>ai.focus(),380)}
  const si=$("in_"+id);if(si&&(p.dataset.q==="city"||p.dataset.q==="song")){si.value="";$("ls_"+id).innerHTML="";if(matchMedia("(hover:hover)").matches)setTimeout(()=>si.focus(),350)}
  if(id==="card")paintCard();
  $("back").disabled=id==="intro";
@@ -346,8 +351,12 @@ function advance(){const id=S.cur;
  go(FLOW[FLOW.indexOf(id)+1])}
 $("back").addEventListener("click",()=>{ret=null;const p=hist.pop()||FLOW[Math.max(0,FLOW.indexOf(S.cur)-1)];show(p,-1)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(!g)return;if(S.cur==="card"||S.cur==="result")ret=g.dataset.goto==="card"?null:"card";go(g.dataset.goto)});
-document.addEventListener("click",e=>{if(e.target.closest("[data-start]"))go("tw_city")});
-$("nextc").addEventListener("click",()=>go("start"));
+$("nextc").addEventListener("click",()=>go("tw_city"));
+{let ty=null,lock=0;const fr=$("frame"),nx=()=>{if(S.cur!=="intro"||Date.now()<lock)return;lock=Date.now()+900;go("tw_city")};
+ fr.addEventListener("wheel",e=>{if(S.cur==="intro"&&e.deltaY>18){e.preventDefault();nx()}},{passive:false});
+ fr.addEventListener("touchstart",e=>{ty=S.cur==="intro"?e.touches[0].clientY:null},{passive:true});
+ fr.addEventListener("touchmove",e=>{if(ty!==null&&ty-e.touches[0].clientY>40){ty=null;nx()}},{passive:true});
+ document.addEventListener("keydown",e=>{if(S.cur==="intro"&&["ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();nx()}})}
 $("cta").addEventListener("click",()=>{const id=S.cur;
  if(id==="card"){const miss=TWIN.filter(k=>!REQ[k]());if(miss.length){$("cmsg").textContent="Add the missing parts first.";ret="card";return go(miss[0])}go(S.me_city&&S.me_age&&S.me_sign?"contact":"me_city")}
  else if(id==="contact")find();else if(id==="result")shareStory()});
@@ -380,7 +389,7 @@ async function readShots(files){
  finally{$("reading").classList.remove("on");$("rlabel").textContent="Reading your screenshot…";$("file").value="";if(worker)worker.terminate()}
 }
 $("file").addEventListener("change",e=>readShots(e.target.files));
-document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&(S.cur==="intro"||S.cur==="start"||S.cur==="card"))readShots(f)});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&(S.cur==="intro"||S.cur==="tw_city"||S.cur==="card"))readShots(f)});
 
 // ---------- matching
 async function call(body){const r=await fetch("/api/twin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
@@ -398,11 +407,11 @@ function render(d){const best=d.matches[0],top=best?.level||0;let h="";if(top>=2
  h+=`<p><button class="lnk" id="recheck">Check again</button></p>`;
  $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);makeStory()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
-$("how").addEventListener("click",()=>toast("Matches show when your cards describe each other"));
+const openInfo=()=>$("info").classList.add("on"),closeInfo=()=>$("info").classList.remove("on");$("how").addEventListener("click",openInfo);$("infoB").addEventListener("click",openInfo);$("infoX").addEventListener("click",closeInfo);$("info").addEventListener("click",e=>{if(e.target.id==="info")closeInfo()});
 $("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}S.id=S.token=null;save();hist=[];toast("Removed. Nothing of yours is left.");show("intro",-1);loadCount()});
 
 // ---------- story image (1080×1920), the Wrapped twin card
-let storyBlob=null,storyURL="";
+let storyBlob=null,storyURL="";const SITE=/^(localhost|127\.)/.test(location.hostname)?"find-my-audio-twin-brown.vercel.app":location.host,ORIGIN="https://"+SITE;
 async function makeStory(){
  try{await Promise.all([document.fonts.load('800 60px Archivo'),document.fonts.load('400 40px "Instrument Sans"')])}catch(e){}
  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
@@ -417,18 +426,18 @@ async function makeStory(){
  const city=cityLabel(c0)||"Somewhere";let fs=76;x.font=`800 ${fs}px Archivo, sans-serif`;while(x.measureText(city).width>940&&fs>44){fs-=4;x.font=`800 ${fs}px Archivo, sans-serif`}x.fillText(city,540,450);
  [["Age",S.tw_age||"?"],["Star sign",S.tw_sign||"?"],["Usually listens",S.tw_time||"?"],["Joined Spotify",S.tw_year||"—"]].forEach(([k,v],i)=>{const cx=i%2?760:320,cy=620+Math.floor(i/2)*220;wide(0);x.fillStyle="#fff";x.font='400 42px "Instrument Sans", sans-serif';x.fillText(k,cx,cy);wide(1);x.fillStyle="#cdf564";x.font="800 52px Archivo, sans-serif";x.fillText(String(v),cx,cy+74)});
  wide(0);x.fillStyle="#fff";x.beginPath();x.roundRect(290,1700,500,110,55);x.fill();x.fillStyle="#121212";x.font='700 42px "Instrument Sans", sans-serif';x.fillText("Is it you?",540,1770);
- x.fillStyle="rgba(255,255,255,.7)";x.font='500 32px "Instrument Sans", sans-serif';x.fillText(location.host||"find-my-audio-twin-brown.vercel.app",540,1868);
+ x.fillStyle="rgba(255,255,255,.7)";x.font='500 32px "Instrument Sans", sans-serif';x.fillText(SITE,540,1868);
  storyURL=c.toDataURL("image/png");c.toBlob(b=>storyBlob=b,"image/png")}
 async function shareStory(){if(!storyURL)await makeStory();$("shrImg").src=storyURL;$("shr").classList.add("on")}
 const closeShr=()=>$("shr").classList.remove("on");
 $("shrX").addEventListener("click",closeShr);$("shr").addEventListener("click",e=>{if(e.target.id==="shr")closeShr()});
-$("shrGo").addEventListener("click",async()=>{const url=location.origin,text="Wrapped says I have an Audio Twin 👀 Is it you? Find yours:";
+$("shrGo").addEventListener("click",async()=>{const url=ORIGIN,text="Wrapped says I have an Audio Twin 👀 Is it you? Find yours:";
  try{if(storyBlob&&navigator.canShare){const f=new File([storyBlob],"my-audio-twin.png",{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:`${text} ${url}`});return}}
   if(navigator.share){await navigator.share({title:"Find your Audio Twin",text,url});return}}catch(e){if(e.name==="AbortError")return}
  saveImg()});
 function saveImg(){const a=document.createElement("a");a.href=storyURL;a.download="my-audio-twin.png";document.body.appendChild(a);a.click();a.remove();toast("Saved. Add it to your story with a link sticker.")}
 $("shrSave").addEventListener("click",saveImg);
-$("shrCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.origin);toast("Link copied")}catch(e){toast(location.origin)}});
+$("shrCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(ORIGIN);toast("Link copied")}catch(e){toast(ORIGIN)}});
 // celebration
 function confetti(){if(reduce)return;const c=$("confetti"),x=c.getContext("2d"),W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2;
  const P=Array.from({length:110},()=>({x:W/2,y:H*.3,vx:(Math.random()-.5)*26,vy:-Math.random()*26-6,r:6+Math.random()*10,c:TH[Math.random()*5|0],a:1}));
