@@ -5,305 +5,344 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Find Your Audio Twin · for Spotify Wrapped 2026</title>
 <meta name="description" content="Wrapped 2026 paired you with an Audio Twin somewhere in the world. Drop your screenshot and find them.">
-<meta property="og:title" content="Somewhere out there, someone listens like you.">
+<meta property="og:title" content="Don't freak out, but your twin is out there.">
 <meta property="og:description" content="Wrapped says you have an Audio Twin. Find them.">
 <meta property="og:image" content="https://find-my-audio-twin-brown.vercel.app/api/og">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0a10">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a10'/%3E%3Ccircle cx='25' cy='32' r='14' fill='%23ff3ecf'/%3E%3Ccircle cx='39' cy='32' r='14' fill='none' stroke='%23c6ff3d' stroke-width='5'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23121212'/%3E%3Ccircle cx='25' cy='32' r='12' fill='none' stroke='%23b4a7ff' stroke-width='4'/%3E%3Ccircle cx='39' cy='32' r='12' fill='none' stroke='%23cdf564' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, a little psychedelic, a continuation of your 2026 Wrapped
-   IDEA: Wrapped 2026's map language: you and your twin are two points on a topographic map of sound
-   PICTURE: dark field, neon contour lines that breathe, a soft morphing glow blob pulsing like a beat
-   COLOUR and TYPE: near-black ground, one neon accent per screen (magenta, lime, cyan, amber, violet, rose); Unbounded + Instrument Sans
-   LAYOUT: phone-sized story frame, segmented progress on top, content stacked, actions low */
-:root{--bg:#0b0a10;--ink:#fff;--mute:rgba(255,255,255,.66);--h:Unbounded,"Arial Black",system-ui,sans-serif;--b:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--a:#ff3ecf;--a2:#3ef0ff}
+/* VOICE: the Audio Twin story from Wrapped 2026, continued
+   IDEA: the in-app Wrapped story screen, rebuilt so you can fill it in
+   PICTURE: black grainy ground, thermal heat-map globe with real continents, blurred rainbow bands
+   COLOUR and TYPE: #121212, lime #cdf564, lavender #b4a7ff, thermal pink/orange/lime/cyan; Archivo expanded + Instrument Sans
+   LAYOUT: phone story frame, top bar, centred text, 2×2 stat grid, Next ↓ bottom-left, white pill bottom-centre */
+:root{--bg:#121212;--lime:#cdf564;--lav:#b4a7ff;--ink:#fff;--mute:rgba(255,255,255,.72);
+--h:Archivo,"Arial Black",system-ui,sans-serif;--b:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 var(--b);overflow:hidden}
-.stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,color-mix(in srgb,var(--a) 22%,#000),#000);transition:background .6s}
-.frame{position:relative;width:min(100vw,460px);height:min(100dvh,900px);overflow:hidden;background:var(--bg);isolation:isolate}
-@media(min-width:500px){.frame{border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}}
-.fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#topo{position:absolute;left:50%;top:50%;width:170%;height:170%;transform:translate(-50%,-50%);animation:drift 60s linear infinite;opacity:.55}
-#topo path{fill:none;stroke:var(--a);stroke-width:1.3;transition:stroke .6s}
-@keyframes drift{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.blob{position:absolute;width:340px;height:340px;filter:blur(46px);opacity:.75;animation:morph 14s ease-in-out infinite,beat .5s ease-in-out infinite alternate;transition:background .6s}
-.b1{right:-110px;top:60px;background:radial-gradient(circle at 40% 40%,var(--a),transparent 68%)}
-.b2{left:-140px;bottom:-60px;background:radial-gradient(circle at 60% 50%,var(--a2),transparent 68%);animation-delay:-6s,-.25s}
-@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 41% 59% 55%;transform:translate(0,0)}33%{border-radius:63% 37% 38% 62%/58% 63% 37% 42%;transform:translate(-30px,40px)}66%{border-radius:38% 62% 55% 45%/38% 52% 48% 62%;transform:translate(20px,-20px)}}
-@keyframes beat{to{scale:1.06}}
-.grain{position:absolute;inset:-50%;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.pin{position:absolute;left:62%;top:30%;width:18px;height:18px;border-radius:50%;background:var(--a);box-shadow:0 0 0 8px color-mix(in srgb,var(--a) 30%,transparent),0 0 40px var(--a);transition:all .6s}
-.pin.p2{left:24%;top:70%;background:var(--a2);box-shadow:0 0 0 8px color-mix(in srgb,var(--a2) 30%,transparent),0 0 40px var(--a2)}
-.top{position:absolute;z-index:5;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 14px;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
-.segs{display:flex;gap:4px}.segs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.segs i b{display:block;height:100%;width:0;background:#fff;transition:width .4s}
-.segs i.done b{width:100%}
-.meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:700}
-.meta .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center}
-.meta span.u{margin-left:auto;color:var(--mute);font-weight:600}
-.pg{position:absolute;inset:0;z-index:1;padding:calc(76px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
- opacity:0;visibility:hidden;transform:translateY(16px) scale(.98);transition:opacity .4s,transform .4s,visibility 0s .4s}
-.pg.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .4s}
-@media(prefers-reduced-motion:reduce){.pg,.blob,#topo,.tapnote,.spin{transition:none!important;animation:none!important}}
-h1,h2{font-family:var(--h);font-weight:800;line-height:.98;letter-spacing:-.035em;margin:0;text-wrap:balance}
-h1{font-size:clamp(38px,10.6vw,50px)}h2{font-size:clamp(30px,8.4vw,40px)}
-h1 em,h2 em{font-style:normal;color:var(--a)}
-.lede{font-size:18px;font-weight:500;margin-top:16px;max-width:30ch;color:var(--mute)}
-.sm{font-size:14px;font-weight:500;color:var(--mute)}
-.grow{flex:1}
-.tapnote{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;margin-top:22px;color:var(--mute);animation:nudge 1.6s ease-in-out infinite}
-@keyframes nudge{50%{transform:translateX(6px)}}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:999px;background:var(--a);color:#0b0a10;font:700 18px var(--b);cursor:pointer;text-decoration:none;transition:transform .12s,background .6s;box-shadow:0 10px 40px color-mix(in srgb,var(--a) 45%,transparent)}
-.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5}
-.btn.ghost{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);backdrop-filter:blur(8px)}
-.lnk{background:none;border:0;font:600 15px var(--b);color:var(--mute);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:12px;min-height:44px}.lnk:hover{color:#fff}
-.acts{display:grid;gap:10px;margin-top:22px}
-.live{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-weight:600;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border-radius:999px;padding:8px 14px;align-self:flex-start;font-size:14px}
-.live[hidden]{display:none}.live i{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
-.glass{background:rgba(20,18,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-radius:22px}
-.drop{position:relative;margin-top:22px;border:1.5px dashed color-mix(in srgb,var(--a) 70%,#fff);border-radius:22px;padding:28px 18px;text-align:center;cursor:pointer;display:block;background:rgba(20,18,28,.5);backdrop-filter:blur(14px)}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.drop .ico{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:var(--a);color:#0b0a10;display:grid;place-items:center;font-size:28px;font-weight:800;box-shadow:0 0 30px var(--a)}
-.drop b{display:block;font-size:19px}
-.steps{margin:20px 0 0;padding:16px;list-style:none;display:grid;gap:10px;font-weight:500}
-.steps li{display:flex;gap:12px;align-items:baseline}.steps li span{font-family:var(--h);font-weight:800;color:var(--a);min-width:16px}
-.reading{display:none;align-items:center;gap:12px;margin-top:16px;font-weight:600}.reading.on{display:flex}
-.reading img{width:40px;height:70px;object-fit:cover;border-radius:6px}
-.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--a);animation:rot .7s linear infinite;flex:none}@keyframes rot{to{transform:rotate(360deg)}}
-.msg{font-weight:600;margin-top:12px;min-height:1.4em}.msg.err{background:rgba(255,62,108,.15);border:1px solid #ff3e6c;color:#fff;padding:10px 12px;border-radius:12px}
-.form{padding:18px;margin-top:18px}
-.fld{margin-top:16px}.form .fld:first-child{margin-top:0}
-.fld>label,.fld>.lb{display:block;font-weight:600;font-size:13px;color:var(--mute);margin-bottom:8px}
-input,select{width:100%;font:500 17px var(--b);padding:12px 14px;min-height:52px;border-radius:14px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;outline:none;color-scheme:dark}
-input::placeholder{color:rgba(255,255,255,.35)}
-input:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 25%,transparent)}
-.bad{outline:2px solid #ff3e6c;outline-offset:4px;border-radius:14px;animation:shake .3s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.age{display:flex;align-items:center;gap:10px}
-.age button{width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);font:600 24px var(--b);color:#fff;cursor:pointer;flex:none}
-.age input{border:0;background:transparent;text-align:center;font:800 54px/1 var(--h);padding:0;min-height:60px;box-shadow:none!important;color:var(--a);-moz-appearance:textfield;letter-spacing:-.04em}
-.age input::-webkit-inner-spin-button{-webkit-appearance:none}
-.age input::placeholder{color:rgba(255,255,255,.18)}
-.signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.signs button,.chips button{border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:14px;font:600 12px var(--b);min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;transition:background .15s}
-.signs button span{font-size:20px;line-height:1.15;opacity:.9}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:42px;border-radius:999px;padding:0 14px;font-size:14px;flex-direction:row}
-.signs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#0b0a10;box-shadow:0 0 22px color-mix(in srgb,var(--a) 55%,transparent)}
-.ac{position:relative}.ac:focus-within{z-index:10}
-.ac ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#1a1822;border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:260px;overflow:auto}
-.ac li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:48px;font-weight:600}
-.ac li[aria-selected=true],.ac li:hover{background:rgba(255,255,255,.08)}
-.ac li img{width:40px;height:40px;border-radius:6px;flex:none}.ac li small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
-details.more{margin-top:16px;border-top:1px solid rgba(255,255,255,.12)}details.more summary{list-style:none;cursor:pointer;font-weight:600;padding:12px 0 0;color:var(--mute)}details.more summary::-webkit-details-marker{display:none}
-details.more summary::after{content:"  +"}details.more[open] summary::after{content:"  −"}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bday{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}.bday input{min-height:42px;padding:6px 10px;font-size:15px;max-width:170px}
-.match{padding:18px;margin-top:16px;position:relative;overflow:hidden}
-.match::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.match .tag{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--a);color:#0b0a10;padding:5px 10px;border-radius:999px}
-.match .big{font-family:var(--h);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1;margin:12px 0 8px}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.facts span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
-.facts span.ok{background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
-.match p{margin:6px 0;font-size:15px;color:var(--mute)}
-.song{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600}.song img{width:46px;height:46px;border-radius:6px}.song small{display:block;font-weight:500;color:var(--mute);font-size:12px}
-.reach{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--a);color:#0b0a10;border-radius:14px;padding:12px 14px;font-weight:700;overflow-wrap:anywhere}
-.reach button{border:0;border-radius:999px;background:#0b0a10;color:#fff;font:600 13px var(--b);padding:8px 12px;cursor:pointer;min-height:36px;flex:none}
-.share{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:20px;padding:14px}
-.share img{width:96px;aspect-ratio:9/16;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.06)}
-.share .acts{margin-top:10px;gap:8px}.share .btn{min-height:46px;font-size:15px}
-.faq{margin-top:22px}.faq details{border-top:1px solid rgba(255,255,255,.12);padding:12px 0}.faq summary{font-weight:600;cursor:pointer}.faq p{margin:6px 0 0;font-size:14px;color:var(--mute)}
-.legal{font-size:11px;color:rgba(255,255,255,.4);margin-top:18px;text-align:center}
-.tap{position:absolute;top:70px;bottom:0;z-index:2;width:28%;left:0;background:transparent;border:0;cursor:w-resize}.tap[hidden]{display:none}
-.toast{position:absolute;z-index:30;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,240%);background:#fff;color:#0b0a10;font-weight:700;padding:12px 18px;border-radius:999px;transition:transform .3s;white-space:nowrap}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 var(--b);overflow:hidden}
+.stage{position:fixed;inset:0;overflow:clip;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 60%,#1d2a12,#000 75%)}
+.frame{position:relative;width:min(100vw,440px);height:min(100dvh,920px);overflow:clip;background:var(--bg);isolation:isolate}
+@media(min-width:480px){.frame{border-radius:30px;box-shadow:0 30px 100px rgba(0,0,0,.8)}}
+.fx{position:absolute;inset:0;z-index:0;pointer-events:none}
+.band{position:absolute;border-radius:50%;filter:blur(18px) saturate(1.3);opacity:.85}
+.band.top{width:150%;aspect-ratio:1;left:-25%;top:-115%;background:conic-gradient(from 160deg,#ff5a7a,#a7a0ff,#5ee7f0,#b9f25a,#ff9a3c,#ff5a7a);
+ -webkit-mask:radial-gradient(closest-side,transparent 80%,#000 86%,#000 94%,transparent 99%);mask:radial-gradient(closest-side,transparent 80%,#000 86%,#000 94%,transparent 99%);animation:spin 40s linear infinite}
+.band.bot{width:170%;aspect-ratio:1;left:-35%;top:52%;background:conic-gradient(from 20deg,#ff9a3c,#ff5a7a,#a7a0ff,#5ee7f0,#b9f25a,#ff9a3c);opacity:.55;
+ -webkit-mask:radial-gradient(closest-side,transparent 84%,#000 89%,#000 95%,transparent 99%);mask:radial-gradient(closest-side,transparent 84%,#000 89%,#000 95%,transparent 99%);animation:spin 60s linear infinite reverse}
+@keyframes spin{to{rotate:360deg}}
+#globe{position:absolute;left:50%;width:150%;aspect-ratio:1;transform:translateX(-50%);transition:top .8s cubic-bezier(.2,.7,.2,1),width .8s,opacity .5s}
+.grain{position:absolute;inset:-10%;z-index:8;opacity:.18;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.top{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;justify-content:space-between}
+.ib{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.ib[disabled]{opacity:0;pointer-events:none}
+.mark{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.unoff{font-size:10px;font-weight:600;color:var(--mute);width:42px;white-space:nowrap;display:flex;justify-content:flex-end}
+.unoff span{background:rgba(255,255,255,.08);border-radius:999px;padding:5px 9px}
+.pg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(88px + env(safe-area-inset-top)) 26px calc(108px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+ opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.pg.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
+@media(prefers-reduced-motion:reduce){.pg,.band,#globe,.orb,.ring,.ring>div{transition:none!important;animation:none!important}}
+.H{font-family:var(--h);font-stretch:125%;font-weight:800;color:var(--lime);letter-spacing:-.01em;line-height:1.08;margin:0;text-wrap:balance}
+.H1{font-size:clamp(26px,7.4vw,32px)}.H2{font-size:clamp(24px,6.8vw,30px)}
+.k{font-family:var(--h);font-stretch:125%;font-weight:700;color:var(--lime);font-size:15px;margin:0}
+.sub{color:var(--lime);font-weight:600;font-size:16px;margin:12px 0 0}
+.txt{color:var(--mute);font-size:15px;margin:10px auto 0;max-width:32ch}
+.ring{width:118px;height:118px;border-radius:50%;padding:5px;background:conic-gradient(#ff5a7a,#ff9a3c,#b9f25a,#5ee7f0,#a7a0ff,#ff5a7a);filter:drop-shadow(0 0 18px rgba(167,160,255,.55));flex:none;animation:spin 18s linear infinite}
+.ring>div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3c4a1c,#121212 66%);display:grid;place-items:center;animation:spin 18s linear infinite reverse}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px;width:100%;margin-top:30px}
+.st{background:none;border:0;color:inherit;cursor:pointer;padding:4px 2px;border-radius:12px;font:inherit}
+div.st{cursor:default}
+.st span{display:block;font-size:17px;color:#fff;font-weight:400}
+.st b{display:block;font-family:var(--h);font-stretch:125%;font-weight:800;font-size:22px;color:var(--lime);margin-top:4px;line-height:1.1}
+.st b.ph{color:rgba(205,245,100,.38);font-size:16px;border-bottom:1.5px dashed rgba(205,245,100,.45);display:inline-block;padding-bottom:2px}
+.st.bad b{color:#ff8a8a;border-color:#ff8a8a}
+.city{background:none;border:0;cursor:pointer;padding:2px 6px;border-radius:12px;font:inherit;color:inherit;margin-top:6px}
+.city .H.ph{color:rgba(205,245,100,.38);border-bottom:2px dashed rgba(205,245,100,.45)}
+.city.bad .H{color:#ff8a8a}
+.lib{display:flex;align-items:center;gap:12px;width:100%;margin-top:28px;background:rgba(255,255,255,.06);border:0;border-radius:14px;padding:10px;color:#fff;cursor:pointer;text-align:left;font:inherit}
+.lib img,.lib i{width:48px;height:48px;border-radius:6px;flex:none;background:linear-gradient(135deg,#a7a0ff,#5ee7f0);display:block}
+.lib small{display:block;color:var(--mute);font-size:12px}.lib b{font-weight:700;font-size:15px}
+.lib b.ph{color:var(--mute);font-weight:500}
+.minor{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.minor button{border:0;background:rgba(255,255,255,.06);color:var(--mute);border-radius:999px;padding:8px 12px;font:500 13px var(--b);cursor:pointer;min-height:36px}
+.minor button b{color:var(--lime)}
+.field{width:100%;margin-top:26px;text-align:left}
+.field label{display:block;font-size:15px;color:#fff;margin-bottom:8px;text-align:center}
+input,select{width:100%;font:500 17px var(--b);padding:14px 16px;min-height:52px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;outline:none;text-align:center;color-scheme:dark}
+input::placeholder{color:rgba(255,255,255,.4)}
+input:focus{border-color:var(--lime)}
+.note{font-size:12px;color:rgba(255,255,255,.5);margin:8px 0 0;text-align:center}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px;text-align:left;width:100%}
+.steps li{display:flex;gap:14px;align-items:flex-start;color:#fff;font-size:16px}
+.steps li b{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(205,245,100,.14);color:var(--lime);display:grid;place-items:center;font:800 14px var(--h);font-stretch:125%}
+.steps em{font-style:normal;color:var(--lime)}
+.upl{position:relative;margin-top:30px;width:100%;display:flex}
+.upl .pill{width:100%}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;border-radius:999px;min-height:0;padding:0}
+.reading{display:none;align-items:center;justify-content:center;gap:12px;margin-top:18px;color:var(--lime);font-weight:600}.reading.on{display:flex}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(205,245,100,.25);border-top-color:var(--lime);animation:spin .8s linear infinite;flex:none}
+.msg{margin:14px 0 0;font-weight:600;font-size:14px;min-height:1.3em}.msg.err{color:#ff9a9a}.msg.ok{color:var(--lime)}
+.lnk{background:none;border:0;color:var(--mute);font:600 15px var(--b);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:12px;min-height:44px}
+.live{margin-top:22px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}.live[hidden]{display:none}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.3}}
+.orbs{position:relative;width:240px;height:170px;margin-top:22px;flex:none}
+.orb{position:absolute;top:10px;width:150px;height:150px;border-radius:50%;filter:blur(1.5px);transition:left 1.2s cubic-bezier(.3,.7,.2,1)}
+.orb.a{left:0;background:radial-gradient(circle at 38% 34%,#f2fdff,#5ee7f0 32%,#3a7bff 58%,rgba(58,123,255,0) 71%)}
+.orb.b{left:90px;background:radial-gradient(circle at 38% 34%,#fff2f6,#ff5a7a 30%,#a7a0ff 60%,rgba(167,160,255,0) 71%);mix-blend-mode:screen}
+.orbs.apart .orb.a{left:-40px}.orbs.apart .orb.b{left:130px}
+.say{margin-top:22px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--lime);color:#121212;border-radius:999px;padding:8px 8px 8px 20px;font-weight:700;overflow-wrap:anywhere;text-align:left}
+.say button{border:0;background:#121212;color:#fff;border-radius:999px;padding:10px 14px;font:600 13px var(--b);cursor:pointer;flex:none}
+.others{width:100%;margin-top:24px;display:grid;gap:8px}
+.oth{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;text-align:left;font-size:14px;color:var(--mute)}
+.oth b{color:#fff}
+.faq{width:100%;text-align:left;margin-top:28px}.faq details{border-top:1px solid rgba(255,255,255,.12);padding:12px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.legal{font-size:11px;color:rgba(255,255,255,.4);margin-top:18px}
+.foot{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:0 18px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.foot>*{pointer-events:auto}
+.next{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;background:none;border:0;color:#fff;cursor:pointer;font-family:var(--b)}
+.next i{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;backdrop-filter:blur(8px)}
+.next[hidden]{display:none}
+.pill{border:0;border-radius:999px;background:#fff;color:#121212;font:700 17px var(--b);padding:0 28px;min-height:54px;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.4);display:inline-flex;align-items:center;justify-content:center}
+.pill.lime{background:var(--lime)}
+.pill:disabled{opacity:.6}
+.pill[hidden]{display:none}
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet{position:absolute;z-index:21;left:0;right:0;bottom:0;background:#1d1d1f;border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:80%;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 14px}
+.sheet h3{margin:0 0 14px;font-family:var(--h);font-stretch:125%;font-weight:800;font-size:18px;color:var(--lime);text-align:center}
+.sbody{overflow-y:auto;flex:1}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts.chips{display:flex;flex-wrap:wrap;justify-content:center}
+.opts button{border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;border-radius:14px;min-height:56px;font:600 14px var(--b);cursor:pointer;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.opts button span{font-size:20px;line-height:1}
+.opts button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#121212}
+.num{display:flex;align-items:center;justify-content:center;gap:24px;padding:10px 0}
+.num button{width:60px;height:60px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:none;color:#fff;font:500 28px var(--b);cursor:pointer;flex:none}
+.num input{width:140px;border:0;background:none;font:800 64px var(--h);font-stretch:125%;color:var(--lime);padding:0;min-height:0;-moz-appearance:textfield}
+.num input::-webkit-inner-spin-button{-webkit-appearance:none}
+.res{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;text-align:left}
+.res li{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;min-height:52px}
+.res li:hover,.res li[aria-selected=true]{background:rgba(255,255,255,.08)}
+.res img{width:42px;height:42px;border-radius:5px}.res small{display:block;color:var(--mute);font-size:13px}
+.sheet .done{margin-top:16px;width:100%}
+.bdy{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mute)}.bdy input{width:auto;min-height:40px;padding:6px 14px;font-size:15px}
+.toast{position:absolute;z-index:30;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-300%);background:#fff;color:#121212;font-weight:700;padding:10px 16px;border-radius:999px;transition:transform .3s;white-space:nowrap;font-size:14px}
 .toast.on{transform:translate(-50%,0)}
-button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:360px){.signs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage">
 <div class="frame" id="frame">
- <div class="fx" aria-hidden="true"><svg id="topo" viewBox="0 0 800 800"></svg><div class="blob b1"></div><div class="blob b2"></div><i class="pin"></i><i class="pin p2"></i><div class="grain"></div></div>
+ <div class="fx" aria-hidden="true"><div class="band top"></div><div class="band bot"></div><svg id="globe" viewBox="0 0 600 600"></svg></div>
+ <div class="grain" aria-hidden="true"></div>
+
  <div class="top">
-  <div class="segs" id="segs"></div>
-  <div class="meta"><div class="av"><svg width="18" height="14" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#fff"/><circle cx="19" cy="11" r="9" fill="none" stroke="#fff" stroke-width="3"/></svg></div>audiotwin<span class="u">Unofficial · for Spotify Wrapped</span></div>
+  <button class="ib" id="back" aria-label="Back" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="mark" role="img" aria-label="Audio Twin Finder"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><circle cx="9.5" cy="9" r="7" fill="none" stroke="#121212" stroke-width="2.6"/><circle cx="18.5" cy="9" r="7" fill="none" stroke="#121212" stroke-width="2.6"/></svg></div>
+  <div class="unoff"><span>Unofficial</span></div>
  </div>
 
- <section class="pg" data-c="var(--pink)" data-tap>
-  <div class="grow"></div>
-  <h1>Somewhere out there, <em>someone listens like you.</em></h1>
-  <p class="lede">Wrapped 2026 gave you an Audio Twin.</p>
-  <div class="tapnote">Tap to continue →</div>
+ <section class="pg on" data-globe="low">
+  <div style="height:12vh;flex:none"></div>
+  <h1 class="H H1">Don't freak out, but your twin is out there</h1>
+  <p class="sub">Let's find them.</p>
+  <p class="txt">Wrapped paired you with a stranger who listens just like you. Spotify won't say who. If you both post here, you'll find each other.</p>
+  <p class="live" id="live" hidden><i></i><span id="liveN"></span></p>
  </section>
 
- <section class="pg" data-c="var(--acid)" data-tap>
-  <div class="grow"></div>
-  <h2 style="color:var(--mute)">Spotify won't tell you who.</h2>
-  <h1 style="margin-top:12px">We'll <em>find them.</em></h1>
-  <span class="live" id="live" hidden><i></i><span id="liveN"></span></span>
-  <p class="lede" style="font-size:16px">No Spotify login. No account. About a minute.</p>
-  <div class="acts"><button class="btn" data-next>Let's go</button></div>
- </section>
-
- <section class="pg" data-c="var(--cobalt)">
-  <h2>Drop your <em>twin card</em></h2>
-  <ol class="steps glass">
-   <li><span>1</span>Open Wrapped in the Spotify app</li>
-   <li><span>2</span>Tap to "Don't freak out, but you have a twin"</li>
-   <li><span>3</span>Screenshot it, plus the gifted song screen</li>
+ <section class="pg" data-globe="low">
+  <h2 class="H H2">Show us your twin</h2>
+  <ol class="steps">
+   <li><b>1</b><span>Open <em>Wrapped</em> in the Spotify app</span></li>
+   <li><b>2</b><span>Tap to <em>"Don't freak out, but you have a twin"</em></span></li>
+   <li><b>3</b><span>Screenshot the twin screen and the gifted song</span></li>
   </ol>
-  <label class="drop" id="drop">
-   <div class="ico">↑</div><b>Upload screenshot</b><span class="sm">Up to 3. Read on your phone, never uploaded.</span>
-   <input type="file" id="file" accept="image/*" multiple aria-label="Upload Audio Twin screenshots">
-  </label>
-  <div class="reading" id="reading"><div id="rthumb"></div><div class="spin"></div><b>Reading your twin card…</b></div>
+  <div class="upl"><span class="pill lime">Upload screenshots</span><input type="file" id="file" accept="image/*" multiple aria-label="Upload Audio Twin screenshots"></div>
+  <div class="reading" id="reading"><div class="spin"></div><span id="rlabel">Reading your twin…</span></div>
   <p class="msg" id="rmsg" role="status"></p>
-  <div class="grow"></div>
-  <div class="acts"><button class="lnk" data-next>No screenshot? Type it in</button></div>
+  <p class="note">Read on your phone. Your screenshots never leave it.</p>
+  <button class="lnk" id="typeIt">No screenshot? Type it in</button>
  </section>
 
- <section class="pg" data-c="var(--tang)">
-  <h2>Your <em>twin</em></h2>
-  <p class="sm" style="margin-top:8px">Exactly as Wrapped shows it. One wrong detail can hide your match.</p>
-  <div class="glass form">
-  <div class="fld ac"><label for="tw_city">Based in</label><input id="tw_city" placeholder="Start typing a city" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
-  <div class="fld"><span class="lb">Age</span><div class="age" data-num="tw_age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="tw_age" type="number" inputmode="numeric" min="10" max="99" placeholder="00" aria-label="Twin's age"><button type="button" data-d="1" aria-label="Older">+</button></div></div>
-  <div class="fld"><span class="lb">Star sign</span><div class="signs" data-pick="tw_sign" role="group" aria-label="Twin's star sign"></div></div>
-  <div class="fld"><span class="lb">Listens most</span><div class="chips" data-pick="tw_time" role="group" aria-label="When your twin listens most"></div></div>
-  <div class="fld ac"><label for="song">Song they gifted you</label><input id="song" placeholder="Search the song" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
-  <details class="more" id="more"><summary>More from the card</summary>
-   <div class="row2"><div class="fld" style="margin-top:0"><label for="artists">Shared artists</label><input id="artists" type="number" inputmode="numeric" min="0" max="100" placeholder="e.g. 11"></div>
-   <div class="fld" style="margin-top:0"><label for="tw_year">Joined</label><select id="tw_year"></select></div></div>
-   <div class="fld"><label for="genre">Shared top genre</label><input id="genre" maxlength="60" placeholder="e.g. Desi Pop"></div>
-  </details>
+ <section class="pg" data-globe="twin">
+  <div class="ring"><div><svg width="56" height="34" viewBox="0 0 56 34" aria-hidden="true"><circle cx="20" cy="17" r="13" fill="none" stroke="#b4a7ff" stroke-width="3.5"/><circle cx="36" cy="17" r="13" fill="none" stroke="#cdf564" stroke-width="3.5"/></svg></div></div>
+  <p class="k" style="margin-top:22px">Your audio twin is close to</p>
+  <button class="city" data-edit="tw_city"><span class="H H2" id="v_tw_city"></span></button>
+  <div class="grid">
+   <button class="st" data-edit="tw_age"><span>Age</span><b id="v_tw_age"></b></button>
+   <button class="st" data-edit="tw_sign"><span>Star sign</span><b id="v_tw_sign"></b></button>
+   <button class="st" data-edit="tw_time"><span>Usually listens</span><b id="v_tw_time"></b></button>
+   <button class="st" data-edit="tw_year"><span>Joined Spotify</span><b id="v_tw_year"></b></button>
   </div>
+  <button class="lib" data-edit="song"><span id="v_song_art"><i></i></span><span><small>From your twin's library</small><b id="v_song"></b></span></button>
+  <div class="minor"><button data-edit="genre">Shared genre: <b id="v_genre"></b></button><button data-edit="artists">Shared artists: <b id="v_artists"></b></button></div>
+  <p class="msg" id="msg2" role="status"></p>
+ </section>
+
+ <section class="pg" data-globe="me">
+  <p class="k">And you're close to</p>
+  <button class="city" data-edit="me_city"><span class="H H2" id="v_me_city"></span></button>
+  <div class="grid">
+   <button class="st" data-edit="me_age"><span>Age</span><b id="v_me_age"></b></button>
+   <button class="st" data-edit="me_sign"><span>Star sign</span><b id="v_me_sign"></b></button>
+   <button class="st" data-edit="me_time"><span>Usually listens</span><b id="v_me_time"></b></button>
+   <button class="st" data-edit="me_year"><span>Joined Spotify</span><b id="v_me_year"></b></button>
+  </div>
+  <div class="field"><label for="contact">Where can your twin say hi?</label><input id="contact" maxlength="80" placeholder="Instagram @handle (optional)"><p class="note">Only shown to someone whose card matches yours both ways.</p></div>
   <p class="msg" id="msg3" role="status"></p>
-  <div class="acts"><button class="btn" id="next3">That's my twin</button><button class="lnk" data-prev>Back</button></div>
  </section>
 
- <section class="pg" data-c="var(--lilac)">
-  <h2>Now <em>you</em></h2>
-  <p class="sm" style="margin-top:8px">Your twin's Wrapped describes you. This lets their card find yours.</p>
-  <div class="glass form">
-  <div class="fld ac"><label for="me_city">Your city</label><input id="me_city" placeholder="Start typing your city" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
-  <div class="fld"><span class="lb">Your age</span><div class="age" data-num="me_age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="me_age" type="number" inputmode="numeric" min="10" max="99" placeholder="00" aria-label="Your age"><button type="button" data-d="1" aria-label="Older">+</button></div></div>
-  <div class="fld"><span class="lb">Your star sign</span><div class="signs" data-pick="me_sign" role="group" aria-label="Your star sign"></div>
-   <div class="bday"><label for="bday">Not sure? Birthday</label><input id="bday" type="date"></div></div>
-  <div class="fld"><span class="lb">You listen most <small>(optional)</small></span><div class="chips" data-pick="me_time" role="group" aria-label="When you listen most"></div></div>
-  <div class="fld"><label for="contact">Where your twin can say hi <small>(optional)</small></label><input id="contact" maxlength="80" placeholder="Instagram @handle"><p class="sm" style="margin-top:8px">Only shown to a two-way match. Nobody can browse it.</p></div>
-  </div>
-  <p class="msg" id="msg4" role="status"></p>
-  <div class="acts"><button class="btn" id="go">Find my twin</button><button class="lnk" data-prev>Back</button></div>
- </section>
-
- <section class="pg" id="pgRes" data-c="var(--red)">
-  <div id="reshd"></div>
-  <div id="res"></div>
-  <div class="share glass">
-   <img id="storyImg" alt="Your story image">
-   <div><b style="font-size:16px">Post it. Your twin is looking too.</b>
-    <div class="acts"><button class="btn" id="shareImg">Share to story</button><button class="btn ghost" id="copyLink">Copy link</button></div></div>
-  </div>
-  <div class="acts"><button class="btn ghost" id="recheck">Check again</button>
-   <div class="row2"><button class="lnk" data-goto="3">Edit my cards</button><button class="lnk" id="del">Remove me</button></div></div>
+ <section class="pg" data-globe="none">
+  <h2 class="H H2" id="rTitle">How you're connected</h2>
+  <div class="orbs apart" id="orbs"><div class="orb a"></div><div class="orb b"></div></div>
+  <div id="rBody" style="width:100%"></div>
   <div class="faq">
-   <details><summary>How sure is a match?</summary><p>"It's a match" means their card describes you and yours describes them, and your shared genre and artist count agree if you both added them. Compare your gifted songs when you say hi.</p></details>
-   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, plus your contact if you added one. No account, no email, no Spotify login. Screenshots are read on your device and never uploaded.</p></details>
-   <details><summary>Is this made by Spotify?</summary><p>No. It's an independent fan-made tool. Spotify keeps twins anonymous, so it only works when both of you post here.</p></details>
+   <details><summary>How sure is a match?</summary><p>A match means their card describes you and yours describes them, and your shared genre and artist count agree if you both added them. Compare your gifted songs when you say hi.</p></details>
+   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, plus your contact if you added one. No account, no email, no Spotify login. Screenshots are read on your phone and never uploaded.</p></details>
+   <details><summary>Edit or remove my cards</summary><p><button class="lnk" data-goto="2" style="padding:6px 0">Edit my cards</button> · <button class="lnk" id="del" style="padding:6px 0">Remove me</button></p></details>
   </div>
-  <p class="legal">Unofficial fan project. Not affiliated with, endorsed or sponsored by Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
+  <p class="legal">Independent fan project. Not affiliated with, endorsed or sponsored by Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
  </section>
 
- <button class="tap" id="tapBack" aria-label="Previous screen" hidden></button>
+ <div class="foot">
+  <button class="next" id="next"><span>Next</span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i></button>
+  <button class="pill" id="cta">Let's go</button>
+ </div>
+
+ <div class="scrim" id="scrim"></div>
+ <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><h3 id="shT"></h3><div class="sbody" id="shB"></div><button class="pill done" id="shDone">Done</button></div>
  <div class="toast" id="toast" role="status"></div>
 </div>
 </div>
+
+<script src="/vendor/d3-array.min.js"></script>
+<script src="/vendor/d3-geo.min.js"></script>
+<script src="/vendor/topojson-client.min.js"></script>
 <script src="/ocr-parse.js"></script>
 <script>
 {
 const SIGNS=[["Aries","♈︎"],["Taurus","♉︎"],["Gemini","♊︎"],["Cancer","♋︎"],["Leo","♌︎"],["Virgo","♍︎"],["Libra","♎︎"],["Scorpio","♏︎"],["Sagittarius","♐︎"],["Capricorn","♑︎"],["Aquarius","♒︎"],["Pisces","♓︎"]];
 const TIMES=["Early morning","Morning","Afternoon","Early evening","Evening","Night","Late night"];
-const COLORS={"var(--pink)":["#ff3ecf","#3ef0ff"],"var(--acid)":["#c6ff3d","#ff3ecf"],"var(--cobalt)":["#3ef0ff","#b68cff"],"var(--tang)":["#ffb13e","#ff3ecf"],"var(--lilac)":["#b68cff","#c6ff3d"],"var(--red)":["#ff3e6c","#ffb13e"]};
-function topo(seed){let r=seed*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const cs=[[300+rnd()*200,260+rnd()*120],[260+rnd()*240,520+rnd()*120]];let d="";
- for(const [cx,cy] of cs){const ph=[rnd()*6,rnd()*6,rnd()*6];for(let k=1;k<=11;k++){const R=k*26;let p="";for(let i=0;i<=64;i++){const a=i/64*Math.PI*2,w=1+.16*Math.sin(3*a+ph[0])+.1*Math.sin(5*a+ph[1]+k*.3)+.06*Math.sin(7*a+ph[2]);p+=(i?"L":"M")+(cx+Math.cos(a)*R*w).toFixed(1)+" "+(cy+Math.sin(a)*R*w*.85).toFixed(1)}d+=`<path d="${p}Z" opacity="${(1-k/13).toFixed(2)}"/>`}}
- $("topo").innerHTML=d}
+const YEARS=[];for(let y=new Date().getFullYear();y>=2008;y--)YEARS.push(String(y));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const PG=[...document.querySelectorAll(".pg")];
-const S={tw_city:null,me_city:null,song:null,tw_sign:"",me_sign:"",tw_time:"",me_time:"",id:null,token:null,step:0};
-const cityLabel=c=>[c.name,c.country].filter(Boolean).join(", ");
-const songLabel=s=>s.artist?`${s.title} – ${s.artist}`:s.title;
+const S={tw_city:null,tw_age:"",tw_sign:"",tw_time:"",tw_year:"",me_city:null,me_age:"",me_sign:"",me_time:"",me_year:"",song:null,genre:"",artists:"",id:null,token:null,step:0};
+const cityLabel=c=>c?[c.name,c.country].filter(Boolean).join(", "):"";
+const songLabel=s=>s?(s.artist?`${s.title} – ${s.artist}`:s.title):"";
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)};
-$("segs").innerHTML=PG.map(()=>"<i><b></b></i>").join("");
 
-function go(n){
- n=Math.max(0,Math.min(PG.length-1,n));const back=n<S.step;S.step=n;
- PG.forEach((p,i)=>{p.classList.toggle("on",i===n);p.classList.toggle("back",back&&i!==n)});
- const [a,a2]=COLORS[PG[n].dataset.c]||["#ff3ecf","#3ef0ff"];document.documentElement.style.setProperty("--a",a);document.documentElement.style.setProperty("--a2",a2);topo(n+3);
- const pins=document.querySelectorAll(".pin");pins[0].style.cssText=`left:${[62,70,58,66,30,84][n]}%;top:${[30,24,62,22,26,8][n]}%`;pins[1].style.cssText=`left:${[20,20,30,22,64,90][n]}%;top:${[20,74,82,84,80,40][n]}%`;
- [...$("segs").children].forEach((s,i)=>s.classList.toggle("done",i<=n));
- 
- $("tapBack").hidden=!(n>0&&n<2);PG[n].scrollTop=0;save();
+// ---------- globe: real continents in thermal colours
+let LAND=null,spin=0;const gState={mode:"low",lon:10,lat:30,hot:[],pinned:false};
+fetch("/vendor/land-110m.json").then(r=>r.json()).then(t=>{LAND=topojson.feature(t,t.objects.land);drawGlobe()}).catch(()=>{});
+const TH=["#ff5a7a","#ff9a3c","#b9f25a","#5ee7f0","#a7a0ff"];
+function globeSVG(lon,lat,hot,size){
+ if(!LAND||!window.d3)return"";
+ const proj=d3.geoOrthographic().scale(size*.47).translate([size/2,size/2]).rotate([-lon,-lat]).clipAngle(90);
+ const path=d3.geoPath(proj),land=path(LAND)||"";
+ let blobs="",r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+ for(let i=0;i<30;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*size*.46;blobs+=`<circle cx="${(size/2+Math.cos(a+spin/60)*d).toFixed(1)}" cy="${(size/2+Math.sin(a+spin/60)*d).toFixed(1)}" r="${(size*(.06+rnd()*.08)).toFixed(1)}" fill="${TH[i%5]}"/>`}
+ const hs=hot.map(([lo,la])=>{const p=proj([lo,la]);return p&&d3.geoDistance([lo,la],[lon,lat])<1.5?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${size*.05}" fill="url(#hot)"/>`:""}).join("");
+ return `<defs><clipPath id="lc"><path d="${land}"/></clipPath><clipPath id="sc"><circle cx="${size/2}" cy="${size/2}" r="${size*.47}"/></clipPath>
+ <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${size*.032}"/></filter><filter id="gl"><feGaussianBlur stdDeviation="${size*.008}"/></filter>
+ <radialGradient id="hot"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe36b"/><stop offset=".55" stop-color="#ff5a7a"/><stop offset="1" stop-color="#ff5a7a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="atm" cx="50%" cy="50%" r="50%"><stop offset=".88" stop-color="#121212" stop-opacity="0"/><stop offset=".97" stop-color="#b9f25a" stop-opacity=".22"/><stop offset="1" stop-color="#121212" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="${size/2}" cy="${size/2}" r="${size*.5}" fill="url(#atm)"/>
+ <circle cx="${size/2}" cy="${size/2}" r="${size*.47}" fill="#0f0f10"/>
+ <g clip-path="url(#sc)"><path d="${land}" fill="none" stroke="#a7a0ff" stroke-width="${size*.016}" filter="url(#gl)" opacity=".95"/><path d="${land}" fill="none" stroke="#ff5a7a" stroke-width="${size*.005}" opacity=".7"/>
+ <g clip-path="url(#lc)"><rect width="${size}" height="${size}" fill="#2b3550"/><g filter="url(#bl)">${blobs}</g></g>${hs}</g>`;
 }
-document.addEventListener("click",e=>{
- if(e.target.closest("[data-next]"))return go(S.step+1);
- if(e.target.closest("[data-prev]"))return go(S.step-1);
- const g=e.target.closest("[data-goto]");if(g)return go(+g.dataset.goto);
- const p=e.target.closest(".pg[data-tap]");if(p&&!e.target.closest("button,a,input,label"))go(S.step+1);
-});
-$("tapBack").addEventListener("click",()=>go(S.step-1));
-document.addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;if(e.key==="ArrowRight"&&S.step<2)go(S.step+1);if(e.key==="ArrowLeft"&&S.step>0&&S.step<3)go(S.step-1)});
-
-document.querySelectorAll("[data-pick]").forEach(box=>{
- const key=box.dataset.pick,isSign=key.endsWith("sign");
- box.innerHTML=(isSign?SIGNS:TIMES.map(t=>[t])).map(([v,g])=>`<button type="button" data-v="${esc(v)}" aria-pressed="false">${g?`<span>${g}</span>`:""}${esc(v)}</button>`).join("");
- box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=S[key]===b.dataset.v?"":b.dataset.v;paintPick(key);box.classList.remove("bad");save()});
-});
-function paintPick(k){document.querySelectorAll(`[data-pick="${k}"] button`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[k])))}
-document.querySelectorAll("[data-num]").forEach(w=>w.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=$(w.dataset.num);i.value=Math.max(10,Math.min(99,parseInt(i.value||"25",10)+ +b.dataset.d));i.classList.remove("bad");save()}));
-const YEARS=[];for(let y=new Date().getFullYear();y>=2008;y--)YEARS.push(String(y));
-$("tw_year").innerHTML=`<option value="">Not shown</option>`+YEARS.map(y=>`<option>${y}</option>`).join("");
-$("bday").addEventListener("change",e=>{const d=new Date(e.target.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate();
- const cut=[20,19,21,20,21,21,23,23,23,23,22,22],idx=(day>=cut[m-1]?m:m-1+12)%12,order=[9,10,11,0,1,2,3,4,5,6,7,8];
- S.me_sign=SIGNS[order[idx]][0];paintPick("me_sign");save();toast(`You're a ${S.me_sign}`)});
-
-function auto(id,type,row,label){
- const inp=$(id),box=document.createElement("ul");box.hidden=true;box.setAttribute("role","listbox");box.id=id+"_l";inp.after(box);inp.setAttribute("aria-controls",box.id);
- let items=[],idx=-1,t=null,seq=0;
- const close=()=>{box.hidden=true;inp.setAttribute("aria-expanded","false");idx=-1};
- const pick=i=>{const it=items[i];if(!it)return;S[id]=it;inp.value=label(it);inp.classList.remove("bad");close();save()};
- const paint=()=>{box.innerHTML=items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join("");box.hidden=!items.length;inp.setAttribute("aria-expanded",String(!!items.length))};
- inp.addEventListener("input",()=>{S[id]=null;clearTimeout(t);const q=inp.value.trim();if(q.length<2){items=[];paint();return}
-  t=setTimeout(async()=>{const my=++seq;try{const d=await (await fetch(`/api/search?type=${type}&q=${encodeURIComponent(q)}`)).json();if(my!==seq)return;items=d.results||[];idx=-1;paint()}catch(e){}},200)});
- inp.addEventListener("keydown",e=>{if(box.hidden)return;
-  if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);paint();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);paint();e.preventDefault()}
-  else if(e.key==="Enter"){pick(Math.max(0,idx));e.preventDefault()}else if(e.key==="Escape")close()});
- box.addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();pick(+li.dataset.i)}});
- inp.addEventListener("blur",()=>setTimeout(close,150));
+function drawGlobe(){
+ const g=$("globe"),m=gState.mode;
+ if(m==="none"){g.style.opacity=0;return}
+ g.style.opacity=1;const P={low:["56%","140%"],twin:["72%","125%"],me:["74%","125%"]}[m]||["56%","140%"];g.style.top=P[0];g.style.width=P[1];
+ g.innerHTML=globeSVG(gState.lon+spin,gState.lat,gState.hot,600);
 }
-const cityRow=c=>`<span>${esc(c.name)}<small>${esc([c.region,c.country].filter(Boolean).join(", "))}</small></span>`;
-auto("tw_city","city",cityRow,cityLabel);auto("me_city","city",cityRow,cityLabel);
-auto("song","song",s=>`${s.art?`<img src="${esc(s.art)}" alt="">`:""}<span>${esc(s.title)}<small>${esc(s.artist)}</small></span>`,songLabel);
+let lastT=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(t){if(!reduce&&t-lastT>60&&gState.mode!=="none"&&!gState.pinned&&LAND){spin+=.25;lastT=t;drawGlobe()}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+function focusGlobe(mode,c){gState.mode=mode;if(c&&c.lon!=null){gState.lon=c.lon;gState.lat=Math.max(-50,Math.min(60,c.lat-18));gState.hot=[[c.lon,c.lat]];spin=0;gState.pinned=true}else{gState.pinned=false;gState.hot=[]}drawGlobe()}
 
-const val=id=>$(id).value.trim();
-function gather(){return{
- twin:{city:S.tw_city,age:val("tw_age"),sign:S.tw_sign,time:S.tw_time,year:val("tw_year")},
- me:{city:S.me_city,age:val("me_age"),sign:S.me_sign,time:S.me_time},
- genre:val("genre"),artists:val("artists"),song:S.song||(val("song")?{title:val("song"),artist:""}:null),contact:val("contact")}}
-const LS="fmat4";
-function save(){try{localStorage.setItem(LS,JSON.stringify({...gather(),id:S.id,token:S.token,step:S.step}))}catch(e){}}
-function restore(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(!s)return null;
- S.id=s.id||null;S.token=s.token||null;const tw=s.twin||{},me=s.me||{};
- if(tw.city){S.tw_city=tw.city;$("tw_city").value=cityLabel(tw.city)}if(me.city){S.me_city=me.city;$("me_city").value=cityLabel(me.city)}
- if(tw.age)$("tw_age").value=tw.age;if(me.age)$("me_age").value=me.age;if(tw.year)$("tw_year").value=tw.year;
- S.tw_sign=tw.sign||"";S.me_sign=me.sign||"";S.tw_time=tw.time||"";S.me_time=me.time||"";["tw_sign","me_sign","tw_time","me_time"].forEach(paintPick);
- if(s.genre)$("genre").value=s.genre;if(s.artists!=null&&s.artists!=="")$("artists").value=s.artists;if(s.contact)$("contact").value=s.contact;
- if(s.song){S.song=s.song;$("song").value=songLabel(s.song)}if(s.genre||s.artists||tw.year)$("more").open=true;return s}catch(e){return null}}
-document.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",save));
+// ---------- values on the cards
+const PH="Tap to add";
+function paint(){
+ const set=(id,v,ph=PH)=>{const e=$("v_"+id);if(!e)return;e.textContent=v||ph;e.classList.toggle("ph",!v)};
+ set("tw_city",cityLabel(S.tw_city),"Tap to pick a city");set("me_city",cityLabel(S.me_city),"Tap to pick your city");
+ for(const p of["tw","me"]){set(p+"_age",S[p+"_age"]);set(p+"_sign",S[p+"_sign"]);set(p+"_time",S[p+"_time"],p==="me"?"Optional":PH);set(p+"_year",S[p+"_year"],"Optional")}
+ set("song",songLabel(S.song),"Tap to add the gifted song");set("genre",S.genre,"add");set("artists",S.artists,"add");
+ $("v_song_art").innerHTML=S.song&&S.song.art?`<img src="${esc(S.song.art)}" alt="">`:"<i></i>";
+}
 
-const msg=(id,t,err)=>{const e=$(id);e.textContent=t;e.className="msg"+(err?" err":"")};
+// ---------- bottom sheet
+const LABELS={tw_city:"Where's your twin?",me_city:"Where are you?",tw_age:"Your twin's age",me_age:"Your age",tw_sign:"Their star sign",me_sign:"Your star sign",tw_time:"They usually listen in the…",me_time:"You usually listen in the…",tw_year:"They joined Spotify in",me_year:"You joined Spotify in",song:"The song they gifted you",genre:"Your shared top genre",artists:"Shared top artists"};
+let editing=null;
+function openSheet(key){
+ editing=key;$("shT").textContent=LABELS[key];const B=$("shB");let h="";const kind=key.replace(/^(tw|me)_/,"");
+ if(kind==="city"||key==="song")h=`<input id="q" placeholder="${key==="song"?"Search song or artist":"Start typing a city"}" autocomplete="off" value="${esc(key==="song"?songLabel(S.song):"")}"><ul class="res" id="ql" role="listbox"></ul>`;
+ else if(kind==="age"||key==="artists")h=`<div class="num"><button type="button" data-d="-1" aria-label="Less">−</button><input id="n" type="number" inputmode="numeric" value="${esc(S[key])}" placeholder="${key==="artists"?"0":"25"}" aria-label="${LABELS[key]}"><button type="button" data-d="1" aria-label="More">+</button></div>`;
+ else if(kind==="sign")h=`<div class="opts">${SIGNS.map(([n,g])=>`<button type="button" data-v="${n}" aria-pressed="${S[key]===n}"><span>${g}</span>${n}</button>`).join("")}</div>${key==="me_sign"?`<div class="bdy"><label for="bd">Not sure? Birthday</label><input id="bd" type="date"></div>`:""}`;
+ else if(kind==="time")h=`<div class="opts chips">${TIMES.map(n=>`<button type="button" data-v="${n}" aria-pressed="${S[key]===n}">${n}</button>`).join("")}</div>`;
+ else if(kind==="year")h=`<div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${YEARS.map(n=>`<button type="button" data-v="${n}" aria-pressed="${S[key]===n}">${n}</button>`).join("")}</div>`;
+ else if(key==="genre")h=`<input id="g" maxlength="60" placeholder="e.g. Desi Pop" value="${esc(S.genre)}">`;
+ B.innerHTML=h;$("scrim").classList.add("on");$("sheet").classList.add("on");
+ const q=$("q");if(q){wireSearch(q,key);setTimeout(()=>q.focus(),250)}
+ const n=$("n");if(n)setTimeout(()=>n.focus(),250);
+ const bd=$("bd");if(bd)bd.addEventListener("change",()=>{const d=new Date(bd.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate(),cut=[20,19,21,20,21,21,23,23,23,23,22,22],i=(day>=cut[m-1]?m:m-1+12)%12;S.me_sign=SIGNS[[9,10,11,0,1,2,3,4,5,6,7,8][i]][0];commit()});
+}
+function closeSheet(){$("scrim").classList.remove("on");$("sheet").classList.remove("on");editing=null}
+function commit(){if(!editing)return;const n=$("n");if(n){const v=parseInt(n.value,10),lo=editing==="artists"?0:10,hi=editing==="artists"?100:99;S[editing]=Number.isFinite(v)?String(Math.max(lo,Math.min(hi,v))):""}
+ const g=$("g");if(g)S.genre=g.value.trim();paint();save();closeSheet();refreshGlobe();clearBad()}
+$("shB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!editing)return;
+ if(b.dataset.d){const n=$("n"),lo=editing==="artists"?0:10;n.value=Math.max(lo,Math.min(99,parseInt(n.value||(editing==="artists"?"0":"25"),10)+ +b.dataset.d));return}
+ if(b.dataset.v){S[editing]=S[editing]===b.dataset.v?"":b.dataset.v;commit()}});
+$("shDone").addEventListener("click",commit);$("scrim").addEventListener("click",commit);
+document.addEventListener("keydown",e=>{if(!editing)return;if(e.key==="Escape")commit();if(e.key==="Enter"&&($("n")||$("g"))){e.preventDefault();commit()}});
+function wireSearch(q,key){const list=$("ql"),type=key==="song"?"song":"city";let t=null,seq=0,items=[],idx=-1;
+ const row=it=>type==="song"?`${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span>${esc(it.title)}<small>${esc(it.artist)}</small></span>`:`<span>${esc(it.name)}<small>${esc([it.region,it.country].filter(Boolean).join(", "))}</small></span>`;
+ const draw=()=>{list.innerHTML=items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join("")};
+ const pick=i=>{const it=items[i];if(!it)return;S[key]=it;commit()};
+ q.addEventListener("input",()=>{clearTimeout(t);const v=q.value.trim();if(v.length<2){items=[];draw();return}t=setTimeout(async()=>{const my=++seq;try{const d=await (await fetch(`/api/search?type=${type}&q=${encodeURIComponent(v)}`)).json();if(my===seq){items=d.results||[];idx=-1;draw()}}catch(e){}},200)});
+ q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);draw();e.preventDefault()}else if(e.key==="Enter"){e.stopPropagation();e.preventDefault();if(items.length)pick(Math.max(0,idx));else if(type==="song"&&q.value.trim()){S.song={title:q.value.trim(),artist:"",art:""};commit()}}});
+ list.addEventListener("click",e=>{const li=e.target.closest("li");if(li)pick(+li.dataset.i)});
+ if(q.value.length>1)q.dispatchEvent(new Event("input"));
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)openSheet(b.dataset.edit)});
+
+// ---------- state
+const KEYS=["tw_city","tw_age","tw_sign","tw_time","tw_year","me_city","me_age","me_sign","me_time","me_year","song","genre","artists","id","token","step"];
+const LS="fmat5";
+function save(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);o.contact=$("contact").value.trim();localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(!o)return null;KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});$("contact").value=o.contact||"";return o}catch(e){return null}}
+$("contact").addEventListener("change",save);
+const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign,time:S.me_time,year:S.me_year},
+ genre:S.genre,artists:S.artists,song:S.song,contact:$("contact").value.trim(),id:S.id,token:S.token});
+
+// ---------- navigation
+const CTA=["Let's go","","That's my twin","Find my twin","Share this story"];
+function refreshGlobe(){const m=PG[S.step].dataset.globe;focusGlobe(m,m==="twin"?S.tw_city:m==="me"?S.me_city:null)}
+function go(n){n=Math.max(0,Math.min(PG.length-1,n));S.step=n;PG.forEach((p,i)=>p.classList.toggle("on",i===n));PG[n].scrollTop=0;
+ $("back").disabled=n===0;const c=$("cta");c.textContent=CTA[n];c.hidden=!CTA[n];c.classList.toggle("lime",n===3);
+ $("next").hidden=n>2;refreshGlobe();save()}
+$("back").addEventListener("click",()=>go(S.step-1));
+$("typeIt").addEventListener("click",()=>go(2));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g)go(+g.dataset.goto)});
+function clearBad(){document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"))}
+function need(list,msgId){const bad=list.filter(([,ok])=>!ok);clearBad();bad.forEach(([k])=>document.querySelector(`[data-edit="${k}"]`)?.classList.add("bad"));
+ const m=$(msgId);m.className="msg"+(bad.length?" err":"");m.textContent=bad.length?`Still missing: ${bad.map(b=>b[2]).join(", ")}.`:"";
+ if(bad.length)openSheet(bad[0][0]);return!bad.length}
+const twinOk=()=>need([["tw_city",!!S.tw_city,"city"],["tw_age",!!S.tw_age,"age"],["tw_sign",!!S.tw_sign,"star sign"],["tw_time",!!S.tw_time,"listening time"]],"msg2");
+const meOk=()=>need([["me_city",!!S.me_city,"your city"],["me_age",!!S.me_age,"your age"],["me_sign",!!S.me_sign,"your star sign"]],"msg3");
+$("next").addEventListener("click",()=>{if(S.step===2){if(twinOk())go(3)}else go(S.step+1)});
+$("cta").addEventListener("click",()=>{const n=S.step;if(n===0)go(1);else if(n===2){if(twinOk())go(3)}else if(n===3){if(meOk())find()}else if(n===4)shareStory()});
+
+// ---------- screenshot reading (on device, free)
 let tessP=null;
 const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error("Couldn't load the reader. Check your connection."))};document.head.appendChild(sc)}));
 async function prep(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1400/bmp.width);
@@ -315,101 +354,84 @@ async function prep(file){const bmp=await createImageBitmap(file);const k=Math.m
  x.putImageData(im,0,0);return c}
 async function readShots(files){
  files=[...files].filter(f=>f.type.startsWith("image/")).slice(0,3);if(!files.length)return;
- msg("rmsg","");const rd=$("reading"),label=rd.querySelector("b");rd.classList.add("on");label.textContent="Reading your twin card…";
- let worker=null;
- try{
-  $("rthumb").innerHTML=`<img src="${URL.createObjectURL(files[0])}" alt="">`;
-  const T=await loadTess();
-  worker=await T.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")label.textContent=`Reading your twin card… ${Math.round(m.progress*100)}%`}});
+ const m=$("rmsg");m.textContent="";m.className="msg";$("reading").classList.add("on");let worker=null;
+ try{const T=await loadTess();
+  worker=await T.createWorker("eng",1,{logger:e=>{if(e.status==="recognizing text")$("rlabel").textContent=`Reading your twin… ${Math.round(e.progress*100)}%`}});
   let text="";for(const f of files){const {data}=await worker.recognize(await prep(f));text+="\n"+data.text}
   const o=parseTwin(text);
   if(!o.found)throw new Error("Couldn't spot your twin on that one. Try the screen that says \"you have a twin\", or type it in.");
-  const miss=[];
-  if(o.city){$("tw_city").value=o.city;try{const r=await (await fetch(`/api/search?type=city&q=${encodeURIComponent(o.city)}`)).json();const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-   const best=(r.results||[]).find(c=>!o.country||n(c.country).includes(n(o.country))||n(o.country).includes(n(c.country)))||(o.country?null:r.results?.[0]);
-   if(best){S.tw_city=best;$("tw_city").value=cityLabel(best)}else miss.push("city")}catch(e){miss.push("city")}}else miss.push("city");
-  if(o.age)$("tw_age").value=o.age;else miss.push("age");
-  if(o.sign){S.tw_sign=o.sign;paintPick("tw_sign")}else miss.push("star sign");
-  if(o.time){S.tw_time=o.time;paintPick("tw_time")}else miss.push("listening time");
-  if(o.year)$("tw_year").value=String(o.year);if(o.genre)$("genre").value=o.genre;if(o.artists!=null)$("artists").value=o.artists;
-  if(o.genre||o.artists!=null||o.year)$("more").open=true;
-  if(o.song_title){$("song").value=[o.song_title,o.song_artist].filter(Boolean).join(" – ");try{const r=await (await fetch(`/api/search?type=song&q=${encodeURIComponent(o.song_title+" "+(o.song_artist||""))}`)).json();if(r.results?.[0]){S.song=r.results[0];$("song").value=songLabel(S.song)}}catch(e){}}
-  save();go(3);
-  msg("msg3",miss.length?`Got most of it. Please add the ${miss.join(", ")}.`:"Filled in for you. Just double-check it.",!!miss.length);
- }catch(e){msg("rmsg",e.message,true)}
- finally{rd.classList.remove("on");$("file").value="";if(worker)worker.terminate()}
+  if(o.city){try{const r=await (await fetch(`/api/search?type=city&q=${encodeURIComponent(o.city)}`)).json();const nz=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+   S.tw_city=(r.results||[]).find(c=>!o.country||nz(c.country).includes(nz(o.country))||nz(o.country).includes(nz(c.country)))||(o.country?null:r.results?.[0])||null}catch(e){}}
+  if(o.age)S.tw_age=String(o.age);if(o.sign)S.tw_sign=o.sign;if(o.time)S.tw_time=o.time;if(o.year)S.tw_year=String(o.year);if(o.genre)S.genre=o.genre;if(o.artists!=null)S.artists=String(o.artists);
+  if(o.song_title){S.song={title:o.song_title,artist:o.song_artist||"",art:""};try{const r=await (await fetch(`/api/search?type=song&q=${encodeURIComponent(o.song_title+" "+(o.song_artist||""))}`)).json();if(r.results?.[0])S.song=r.results[0]}catch(e){}}
+  paint();save();go(2);const miss=[!S.tw_city&&"city",!S.tw_age&&"age",!S.tw_sign&&"star sign",!S.tw_time&&"listening time"].filter(Boolean);
+  const m2=$("msg2");m2.className="msg "+(miss.length?"err":"ok");m2.textContent=miss.length?`Tap to add the ${miss.join(", ")}.`:"Filled in from your screenshot. Tap anything to fix it.";
+ }catch(e){m.className="msg err";m.textContent=e.message}
+ finally{$("reading").classList.remove("on");$("rlabel").textContent="Reading your twin…";$("file").value="";if(worker)worker.terminate()}
 }
 $("file").addEventListener("change",e=>readShots(e.target.files));
-document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&S.step<=3){go(2);readShots(f)}});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&S.step<=2){go(1);readShots(f)}});
 
-function need(list,msgId){document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
- const bad=list.filter(([,ok])=>!ok);
- bad.forEach(([id])=>{const el=$(id)||document.querySelector(`[data-pick="${id}"]`);el&&el.classList.add("bad")});
- if(bad.length){msg(msgId,`Missing: ${bad.map(b=>b[2]).join(", ")}.`,true);const f=$(bad[0][0])||document.querySelector(`[data-pick="${bad[0][0]}"]`);f&&f.scrollIntoView({behavior:"smooth",block:"center"});return false}
- msg(msgId,"");return true}
-$("next3").addEventListener("click",()=>{if(need([["tw_city",!!S.tw_city,val("tw_city")?"pick the city from the list":"city"],["tw_age",!!val("tw_age"),"age"],["tw_sign",!!S.tw_sign,"star sign"],["tw_time",!!S.tw_time,"listening time"]],"msg3"))go(4)});
-
-const LAB={city:"",age:"",sign:"",time:"Listens: ",year:"Joined "};
-function render(d){
- const top=d.matches[0]?.level||0;
- const head=top>=2?["It's a match.","Their card describes you, and yours describes them."]:top===1?["Someone looks close.","They fit your twin's card. Check the details."]:["You're on the board.",d.inCity?`${d.inCity} ${d.inCity===1?"person":"people"} from your twin's city ${d.inCity===1?"is":"are"} here already. Yours hasn't posted yet.`:"Nobody from your twin's city yet. Post your story so they find this."];
- $("reshd").innerHTML=`<h1>${esc(head[0])}</h1><p class="lede" style="font-size:16px">${esc(head[1])}</p>`;
- $("res").innerHTML=d.matches.map(m=>{
-  const p=m.me,facts=["city","age","sign","time","year"].filter(k=>p[k]).map(k=>`<span class="${m.fwd.includes(k)?"ok":""}">${esc(LAB[k])}${esc(k==="city"?cityLabel(p.city):k==="age"?p.age+" y/o":p[k])}</span>`).join("");
-  const shared=m.genre||m.artists!=null?`<p>Their card: ${esc([m.genre,m.artists!=null&&m.artists+" shared artists"].filter(Boolean).join(" · "))}${m.shared===true?" ✓ same as yours":""}</p>`:"";
-  const song=m.song?`<div class="song">${m.song.art?`<img src="${esc(m.song.art)}" alt="">`:""}<span><small>Their twin gifted them</small>${esc(songLabel(m.song))}</span></div>`:"";
-  const reach=m.level>1?(m.contact?`<div class="reach"><span>Say hi: ${esc(m.contact)}</span><button type="button" data-copy="${esc(m.contact)}">Copy</button></div>`:`<p><b>No contact left yet.</b> Check back soon.</p>`):"";
-  const tag=m.level===3?"Twin found":m.level===2?"Very likely":"Maybe";
-  return `<article class="match glass"><span class="tag">${tag}</span><div class="big">${esc(p.city?.name||"")}</div><div class="facts">${facts}</div>${shared}${song}${reach}</article>`;
- }).join("");
- drawStory();
-}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
+// ---------- matching
 async function call(body){const r=await fetch("/api/twin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}
-async function find(btn){
- btn.disabled=true;const old=btn.textContent;btn.textContent="Searching…";
- try{const d=await call({...gather(),id:S.id,token:S.token});S.id=d.id;S.token=d.token;render(d);go(5);loadCount()}
- catch(e){if(S.step===5)toast(e.message);else msg("msg4",e.message,true)}
- finally{btn.disabled=false;btn.textContent=old}
+async function find(){const c=$("cta");c.disabled=true;c.textContent="Searching…";
+ try{const d=await call(payload());S.id=d.id;S.token=d.token;go(4);render(d);loadCount()}
+ catch(e){if(S.step===4)toast(e.message);else{const m=$("msg3");m.className="msg err";m.textContent=e.message}}
+ finally{c.disabled=false;c.textContent=CTA[S.step]}}
+function render(d){
+ const best=d.matches[0],top=best?.level||0,orbs=$("orbs");
+ orbs.classList.add("apart");setTimeout(()=>orbs.classList.toggle("apart",top<2),350);
+ $("rTitle").textContent=top>=2?"How you're connected":top===1?"Someone's close":"You're on the map";
+ let h="";
+ if(best){const p=best.me;
+  h+=`<p class="k" style="margin-top:6px">${top>=2?"Your audio twin is close to":"Someone close to"}</p><p class="H H2" style="margin-top:6px">${esc(cityLabel(p.city))}</p>
+  <div class="grid"><div class="st"><span>Age</span><b>${esc(p.age)}</b></div><div class="st"><span>Star sign</span><b>${esc(p.sign)}</b></div>${p.time?`<div class="st"><span>Usually listens</span><b>${esc(p.time)}</b></div>`:""}${p.year?`<div class="st"><span>Joined Spotify</span><b>${esc(p.year)}</b></div>`:""}</div>`;
+  if(best.song)h+=`<div class="lib" style="cursor:default">${best.song.art?`<img src="${esc(best.song.art)}" alt="">`:"<i></i>"}<span><small>They were gifted</small><b>${esc(songLabel(best.song))}</b></span></div>`;
+  h+=top>=2?(best.contact?`<div class="say"><span>Say hi: ${esc(best.contact)}</span><button type="button" data-copy="${esc(best.contact)}">Copy</button></div>`:`<p class="txt">They haven't left a contact yet. Check back soon.</p>`):`<p class="txt">They fit your twin's card, but their twin card doesn't describe you. Could be a coincidence.</p>`;
+  if(d.matches.length>1)h+=`<div class="others">${d.matches.slice(1,5).map(m=>`<div class="oth"><b>${esc(cityLabel(m.me.city))}</b> · ${esc(m.me.age)} · ${esc(m.me.sign)}${m.level>1&&m.contact?` · ${esc(m.contact)}`:""}</div>`).join("")}</div>`;
+ }else{
+  const cn=esc(S.tw_city?.name||"their city");
+  h+=`<p class="txt">Your twin hasn't posted yet. ${d.inCity?`${d.inCity} ${d.inCity===1?"person":"people"} from ${cn} ${d.inCity===1?"is":"are"} already here.`:`Nobody from ${cn} yet.`} Share your story so they find this, then come back. We'll check again automatically.</p>`;
+ }
+ h+=`<button class="lnk" id="recheck" style="margin-top:12px">Check again</button>`;
+ $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);
+ makeStory();
 }
-$("go").addEventListener("click",()=>{if(need([["me_city",!!S.me_city,val("me_city")?"pick your city from the list":"your city"],["me_age",!!val("me_age"),"your age"],["me_sign",!!S.me_sign,"your star sign"]],"msg4"))find($("go"))});
-$("recheck").addEventListener("click",()=>find($("recheck")));
-$("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}
- S.id=S.token=null;save();toast("Removed. Nothing of yours is left.");go(0);loadCount()});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
+$("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}S.id=S.token=null;save();toast("Removed. Nothing of yours is left.");go(0);loadCount()});
 
-function lines(x,t,w){const out=[];let l="";for(const word of t.split(" ")){const s=l?l+" "+word:word;if(x.measureText(s).width>w&&l){out.push(l);l=word}else l=s}out.push(l);return out}
-async function drawStory(){
- try{await Promise.all([document.fonts.load('800 100px Unbounded'),document.fonts.load('600 40px "Instrument Sans"')])}catch(e){}
- const W=1080,Hh=1920,c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d"),H='Unbounded, "Arial Black", sans-serif',B='"Instrument Sans", sans-serif';
- x.fillStyle="#0b0a10";x.fillRect(0,0,W,Hh);
- const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,Hh)};
- glow(860,560,620,"rgba(255,62,207,.75)");glow(160,1500,620,"rgba(62,240,255,.55)");
- x.save();x.globalAlpha=.55;x.strokeStyle="#ff3ecf";x.lineWidth=2.4;
- for(const [cx,cy] of [[760,620],[300,1420]])for(let k=1;k<=12;k++){const R=k*44;x.beginPath();for(let i=0;i<=80;i++){const a=i/80*Math.PI*2,w=1+.15*Math.sin(3*a+1.3)+.09*Math.sin(5*a+k*.3);const px=cx+Math.cos(a)*R*w,py=cy+Math.sin(a)*R*w*.85;i?x.lineTo(px,py):x.moveTo(px,py)}x.globalAlpha=.55*(1-k/14);x.stroke()}
- x.restore();
- const pin=(px,py,col)=>{x.fillStyle=col;x.shadowColor=col;x.shadowBlur=50;x.beginPath();x.arc(px,py,22,0,7);x.fill();x.shadowBlur=0};
- pin(760,620,"#ff3ecf");pin(300,1420,"#3ef0ff");
- x.fillStyle="rgba(255,255,255,.75)";x.font=`600 38px ${B}`;x.fillText("Wrapped 2026 · Audio Twin",80,190);
- x.fillStyle="#fff";x.font=`800 118px ${H}`;["Looking","for my","twin."].forEach((l,i)=>{if(i===2)x.fillStyle="#ff3ecf";x.fillText(l,74,370+i*128)});
- const t=gather().twin;
- const bx=80,by=860,bw=920,bh=640;x.fillStyle="rgba(20,18,28,.72)";x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=2;x.stroke();
- const rows=[["Based in",t.city?t.city.name:"Somewhere"],["Age",t.age||"?"],["Sign",t.sign||"?"],["Listens",t.time||"?"]];let y=by+96;
- for(const [k,v] of rows){x.fillStyle="rgba(255,255,255,.6)";x.font=`600 32px ${B}`;x.fillText(k,bx+56,y);x.fillStyle="#fff";x.font=`800 64px ${H}`;let s=String(v);while(x.measureText(s).width>bw-112&&s.length>3)s=s.slice(0,-2)+"…";x.fillText(s,bx+56,y+74);y+=146}
- x.fillStyle="#ff3ecf";x.beginPath();x.roundRect(80,1600,920,170,85);x.fill();
- x.fillStyle="#0b0a10";x.font=`800 64px ${H}`;x.fillText("Is it you?",140,1678);x.font=`600 34px ${B}`;x.fillText(location.host||"find-my-audio-twin-brown.vercel.app",140,1730);
- $("storyImg").src=c.toDataURL("image/png");c.toBlob(b=>{S.blob=b},"image/png");
+// ---------- story image (1080×1920)
+let storyBlob=null,storyURL="";
+async function makeStory(){
+ try{await Promise.all([document.fonts.load('800 60px Archivo'),document.fonts.load('400 40px "Instrument Sans"')])}catch(e){}
+ const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ x.fillStyle="#121212";x.fillRect(0,0,W,H);
+ const rg=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(18,18,18,0)");x.fillStyle=g;x.fillRect(0,0,W,H)};
+ rg(540,-120,700,"rgba(167,160,255,.35)");rg(200,60,420,"rgba(255,90,122,.28)");rg(900,120,420,"rgba(94,231,240,.22)");
+ const c0=S.tw_city;const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="0 0 600 600">${globeSVG(c0?.lon??10,(c0?.lat??40)-18,c0&&c0.lon!=null?[[c0.lon,c0.lat]]:[],600)}</svg>`;
+ await new Promise(res=>{const im=new Image();im.onload=()=>{x.drawImage(im,(W-1400)/2,1060,1400,1400);res()};im.onerror=res;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+ x.textAlign="center";const wide=v=>{if("fontStretch"in x)x.fontStretch=v?"expanded":"normal"};
+ x.fillStyle="#fff";x.beginPath();x.arc(540,170,58,0,7);x.fill();x.strokeStyle="#121212";x.lineWidth=7;[518,562].forEach(cx=>{x.beginPath();x.arc(cx,170,20,0,7);x.stroke()});
+ wide(1);x.fillStyle="#cdf564";x.font="700 44px Archivo, sans-serif";x.fillText("My audio twin is close to",540,330);
+ const city=cityLabel(c0)||"Somewhere";let fs=84;x.font=`800 ${fs}px Archivo, sans-serif`;while(x.measureText(city).width>960&&fs>48){fs-=4;x.font=`800 ${fs}px Archivo, sans-serif`}x.fillText(city,540,430);
+ [["Age",S.tw_age||"?"],["Star sign",S.tw_sign||"?"],["Usually listens",S.tw_time||"?"],["Joined Spotify",S.tw_year||"—"]].forEach(([k,v],i)=>{const cx=i%2?770:310,cy=590+Math.floor(i/2)*230;wide(0);x.fillStyle="#fff";x.font='400 46px "Instrument Sans", sans-serif';x.fillText(k,cx,cy);wide(1);x.fillStyle="#cdf564";x.font="800 58px Archivo, sans-serif";x.fillText(String(v),cx,cy+80)});
+ wide(0);x.fillStyle="#fff";x.beginPath();x.roundRect(240,1680,600,120,60);x.fill();x.fillStyle="#121212";x.font='700 46px "Instrument Sans", sans-serif';x.fillText("Is it you? 👀",540,1757);
+ x.fillStyle="rgba(255,255,255,.85)";x.font='600 34px "Instrument Sans", sans-serif';x.fillText(location.host||"find-my-audio-twin-brown.vercel.app",540,1860);
+ storyURL=c.toDataURL("image/png");c.toBlob(b=>storyBlob=b,"image/png");
 }
-$("shareImg").addEventListener("click",async()=>{
+async function shareStory(){
+ if(!storyURL)await makeStory();
  const text=`Looking for my Audio Twin 👀 ${location.origin}`;
- try{if(S.blob&&navigator.canShare){const f=new File([S.blob],"audio-twin.png",{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}}catch(e){if(e.name==="AbortError")return}
- const a=document.createElement("a");a.href=$("storyImg").src;a.download="audio-twin.png";document.body.appendChild(a);a.click();a.remove();toast("Saved. Add it to your story.")});
-$("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.origin);toast("Link copied")}catch(e){toast(location.origin)}});
-async function loadCount(){try{const d=await (await fetch("/api/twin")).json();if(d.count>0){$("liveN").textContent=`${d.count.toLocaleString()} ${d.count===1?"person is":"people are"} searching`;$("live").hidden=false}}catch(e){}}
+ try{if(storyBlob&&navigator.canShare){const f=new File([storyBlob],"audio-twin.png",{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}}catch(e){if(e.name==="AbortError")return}
+ const a=document.createElement("a");a.href=storyURL;a.download="audio-twin.png";document.body.appendChild(a);a.click();a.remove();toast("Saved. Post it to your story.")}
 
-const saved=restore();loadCount();
-if(saved&&S.id){go(5);$("reshd").innerHTML=`<div class="spin" style="margin:40px auto"></div>`;find($("recheck"))}
-else go(saved&&saved.step>0&&saved.step<5?saved.step:0);
+async function loadCount(){try{const d=await (await fetch("/api/twin")).json();if(d.count>0){$("liveN").textContent=`${d.count.toLocaleString()} ${d.count===1?"person is":"people are"} looking right now`;$("live").hidden=false}}catch(e){}}
+
+const saved=restore();paint();loadCount();
+if(saved&&S.id){go(4);$("rBody").innerHTML=`<div class="spin" style="margin:30px auto"></div>`;find()}
+else go(saved&&S.step>0&&S.step<4?S.step:0);
+window.__S=S;window.__story=()=>makeStory().then(()=>storyURL);
 }
 </script>
 </body>
