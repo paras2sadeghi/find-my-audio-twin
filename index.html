@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Find Your Audio Twin · for Spotify Wrapped 2026</title>
-<meta name="description" content="Wrapped 2026 paired you with an Audio Twin somewhere in the world. Drop your screenshot and find them.">
-<meta property="og:title" content="Don't freak out, but your twin is out there.">
+<meta name="description" content="Wrapped 2026 paired you with an Audio Twin somewhere in the world. Upload your screenshot and find them.">
+<meta property="og:title" content="Don't freak out, but you have a twin. Let's find them.">
 <meta property="og:description" content="Wrapped says you have an Audio Twin. Find them.">
 <meta property="og:image" content="https://find-my-audio-twin-brown.vercel.app/api/og">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23121212'/%3E%3Ccircle cx='25' cy='32' r='12' fill='none' stroke='%23b4a7ff' stroke-width='4'/%3E%3Ccircle cx='39' cy='32' r='12' fill='none' stroke='%23cdf564' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23cdf564'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quiet and warm, the Audio Twin story from Wrapped 2026
-   IDEA: one Wrapped story screen per question, lots of black, one thing to look at
-   PICTURE: a soft thermal globe low on the screen; otherwise darkness, grain and a faint coloured haze
-   COLOUR and TYPE: #121212, lime #cdf564, haze in lavender/rose/green; Archivo expanded + Instrument Sans
-   LAYOUT: phone story frame; content centred in the upper half; one control at the bottom */
-:root{--bg:#121212;--lime:#cdf564;--ink:#fff;--mute:rgba(255,255,255,.66);
+/* VOICE: quiet, warm, exactly the Wrapped 2026 Audio Twin story
+   IDEA: the Wrapped twin card, built one tap at a time
+   PICTURE: black grain; one thermal globe that appears only where a place matters; the result draws a line between your two cities
+   COLOUR and TYPE: #121212, lime #cdf564, thermal pink/orange/lime/cyan/lavender; Archivo expanded + Instrument Sans
+   LAYOUT: phone story frame; question at the top, big answers right below, one button at the bottom */
+:root{--bg:#121212;--lime:#cdf564;--ink:#fff;--mute:rgba(255,255,255,.62);
 --h:Archivo,"Arial Black",system-ui,sans-serif;--b:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 var(--b);overflow:hidden}
@@ -28,102 +28,96 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 va
 .frame{position:relative;width:min(100vw,430px);height:min(100dvh,900px);overflow:clip;background:var(--bg);isolation:isolate}
 @media(min-width:470px){.frame{border-radius:30px;box-shadow:0 30px 100px rgba(0,0,0,.8)}}
 .fx{position:absolute;inset:0;z-index:0;pointer-events:none}
-.haze{position:absolute;inset:0;transition:opacity 1s;background:
- radial-gradient(70% 40% at 0% 100%,rgba(108,150,60,.22),transparent 70%),
- radial-gradient(60% 35% at 100% 0%,rgba(167,160,255,.16),transparent 70%),
- radial-gradient(50% 30% at 100% 100%,rgba(255,90,122,.12),transparent 70%)}
-#globe{position:absolute;left:50%;width:128%;aspect-ratio:1;transform:translateX(-50%);top:120%;opacity:0;transition:top 1s cubic-bezier(.2,.7,.2,1),opacity .8s}
+.haze{position:absolute;inset:0;background:radial-gradient(70% 38% at 0% 100%,rgba(108,150,60,.2),transparent 70%),radial-gradient(60% 32% at 100% 0%,rgba(167,160,255,.13),transparent 70%)}
+#globe{position:absolute;left:50%;width:125%;aspect-ratio:1;transform:translateX(-50%);top:115%;opacity:0;transition:top .9s cubic-bezier(.2,.7,.2,1),opacity .7s,width .9s}
 #globe.on{opacity:.92}
-.grain{position:absolute;inset:-10%;z-index:8;opacity:.16;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.top{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top)) 18px 0;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.grain{position:absolute;inset:-10%;z-index:8;opacity:.15;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.top{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.07);display:grid;place-items:center;cursor:pointer}
 .ib[disabled]{visibility:hidden}
-.mark{justify-self:center;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
-.unoff{justify-self:end;font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.02em}
-.pg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(120px + env(safe-area-inset-top)) 30px calc(140px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
- opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .5s,transform .5s,visibility 0s .5s}
-.pg.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s .1s,transform .5s .1s}
-@media(prefers-reduced-motion:reduce){.pg,#globe,.orb,.ring{transition:none!important;animation:none!important}}
+.word{justify-self:center;font:700 13px var(--b);letter-spacing:.02em;color:#fff}
+.unoff{justify-self:end;font-size:10px;color:rgba(255,255,255,.4)}
+.prog{height:2px;border-radius:2px;background:rgba(255,255,255,.1);margin:12px 4px 0;overflow:hidden;transition:opacity .3s}
+.prog b{display:block;height:100%;width:0;background:var(--lime);transition:width .4s}
+.pg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(104px + env(safe-area-inset-top)) 26px calc(120px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+ opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .35s,transform .35s,visibility 0s .35s}
+.pg.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .05s,transform .35s .05s}
+.pg.left{transform:translateX(-24px)}
+@media(prefers-reduced-motion:reduce){.pg,#globe{transition:none!important}}
 .H{font-family:var(--h);font-stretch:125%;font-weight:800;color:var(--lime);letter-spacing:-.005em;line-height:1.12;margin:0;text-wrap:balance}
-.H1{font-size:clamp(24px,6.8vw,29px)}.H2{font-size:clamp(22px,6.2vw,27px)}
+.H1{font-size:clamp(25px,7vw,30px)}.H2{font-size:clamp(22px,6.2vw,26px)}
 .k{font-family:var(--h);font-stretch:125%;font-weight:700;color:var(--lime);font-size:15px;margin:0}
-.sub{color:var(--lime);font-weight:600;font-size:16px;margin:14px 0 0}
-.txt{color:var(--mute);font-size:15px;margin:14px auto 0;max-width:30ch;line-height:1.5}
-.ring{width:104px;height:104px;border-radius:50%;padding:4px;background:conic-gradient(#ff5a7a,#ff9a3c,#b9f25a,#5ee7f0,#a7a0ff,#ff5a7a);box-shadow:0 0 30px rgba(167,160,255,.35);flex:none;margin-bottom:34px}
-.ring>div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e3a18,#121212 66%);display:grid;place-items:center}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 14px;width:100%;margin-top:8px}
+.sub{color:var(--mute);font-size:15px;margin:12px auto 0;max-width:30ch;line-height:1.5}
+/* answers */
+.ans{width:100%;margin-top:30px}
+.choice{display:grid;gap:8px}
+.choice.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.choice button{border:0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 15px var(--b);min-height:56px;padding:8px 10px;cursor:pointer;transition:background .15s,transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.choice button:active{transform:scale(.97)}
+.choice button span{font-size:22px;line-height:1;opacity:.85}
+.choice.c3 button{min-height:74px;font-size:13px}
+.choice.rows button{min-height:58px;font-size:17px;flex-direction:row;justify-content:space-between;padding:0 20px}
+.choice button[aria-pressed=true]{background:var(--lime);color:#121212}
+.search{width:100%;font:500 18px var(--b);padding:16px 20px;min-height:58px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;outline:none;text-align:left;color-scheme:dark}
+.search:focus{border-color:var(--lime)}
+.search::placeholder{color:rgba(255,255,255,.38)}
+.res{list-style:none;margin:10px 0 0;padding:0;text-align:left}
+.res li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;cursor:pointer;min-height:56px}
+.res li:hover,.res li[aria-selected=true]{background:rgba(255,255,255,.07)}
+.res li b{font-weight:600}.res small{display:block;color:var(--mute);font-size:13px}
+.res img{width:44px;height:44px;border-radius:4px;flex:none}
+.empty{color:var(--mute);font-size:14px;padding:12px 14px}
+.age{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:40px}
+.age button{width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font:400 30px var(--b);cursor:pointer;flex:none}
+.age input{width:150px;border:0;background:none;text-align:center;font:800 76px var(--h);font-stretch:125%;color:var(--lime);padding:0;outline:none;-moz-appearance:textfield}
+.age input::-webkit-inner-spin-button{-webkit-appearance:none}
+.age input::placeholder{color:rgba(205,245,100,.25)}
+.skip{background:none;border:0;color:var(--mute);font:500 15px var(--b);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:12px;margin-top:14px;min-height:44px}
+.bd{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;font-size:14px;color:var(--mute)}
+.bd input{font:500 15px var(--b);padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;color-scheme:dark}
+/* intro */
+.choose{display:grid;gap:10px;width:100%;margin-top:auto}
+.btn{border:0;border-radius:999px;background:#fff;color:#121212;font:700 17px var(--b);min-height:56px;padding:0 26px;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;position:relative}
+.btn.lime{background:var(--lime)}
+.btn.ghost{background:#262626;color:#fff}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.btn:disabled{opacity:.55}
+.live{font-size:13px;color:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}.live[hidden]{display:none}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.reading{display:none;align-items:center;justify-content:center;gap:12px;color:var(--lime);font-weight:600;margin-top:14px}.reading.on{display:flex}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(205,245,100,.22);border-top-color:var(--lime);animation:sp .8s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.msg{margin:12px 0 0;font-size:14px;min-height:1.3em;color:#ff9a9a}
+.msg.ok{color:var(--lime)}
+/* twin card (summary) */
+.tc{width:100%}
+.tc .city{display:block;width:100%;background:none;border:0;cursor:pointer;padding:6px;margin-top:8px;border-radius:12px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px;width:100%;margin-top:30px}
 .st{background:none;border:0;color:inherit;cursor:pointer;padding:6px 2px;border-radius:12px;font:inherit}
 div.st{cursor:default}
 .st span{display:block;font-size:17px;color:#fff}
 .st b{display:block;font-family:var(--h);font-stretch:125%;font-weight:800;font-size:21px;color:var(--lime);margin-top:6px;line-height:1.15}
-.ph{opacity:.4}
-.st b.ph,.city .H.ph{opacity:1;color:rgba(205,245,100,.4)}
-.bad b,.bad .H{color:#ff9a9a!important}
-.city{background:none;border:0;cursor:pointer;padding:4px 8px;border-radius:12px;font:inherit;color:inherit;margin-top:10px}
-.hint{font-size:13px;color:rgba(255,255,255,.4);margin-top:28px}
-.cover{width:min(62vw,230px);aspect-ratio:1;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,#2a2a35,#16161b);display:grid;place-items:center;box-shadow:0 20px 60px rgba(0,0,0,.6);border:0;cursor:pointer;padding:0;margin:30px 0 26px}
-.cover img{width:100%;height:100%;object-fit:cover}
-.cover span{color:rgba(255,255,255,.45);font-size:14px;padding:20px}
-.songname{font-family:var(--h);font-stretch:125%;font-weight:800;color:var(--lime);font-size:20px;margin:0}
-.artist{color:var(--mute);margin:6px 0 0}
-.minor{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-.minor button{border:0;background:rgba(255,255,255,.06);color:var(--mute);border-radius:999px;padding:9px 14px;font:500 13px var(--b);cursor:pointer;min-height:38px}
-.minor b{color:var(--lime);font-weight:600}
-input{width:100%;font:500 17px var(--b);padding:14px 18px;min-height:54px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;outline:none;text-align:center;color-scheme:dark}
-input::placeholder{color:rgba(255,255,255,.38)}input:focus{border-color:var(--lime)}
-.note{font-size:13px;color:rgba(255,255,255,.45);margin:12px 0 0}
-.upl{position:relative;display:inline-flex;margin-top:34px}
-.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0;border-radius:999px}
-.reading{display:none;align-items:center;justify-content:center;gap:12px;margin-top:22px;color:var(--lime);font-weight:600}.reading.on{display:flex}
-.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(205,245,100,.22);border-top-color:var(--lime);animation:sp .8s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
-.msg{margin:18px 0 0;font-weight:500;font-size:14px;min-height:1.3em;color:var(--mute)}.msg.err{color:#ff9a9a}.msg.ok{color:var(--lime)}
-.live{margin-top:26px;font-size:13px;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:8px}.live[hidden]{display:none}
-.live i{width:6px;height:6px;border-radius:50%;background:var(--lime);animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.3}}
-.orbs{position:relative;width:220px;height:150px;flex:none;margin:6px 0 30px}
-.orb{position:absolute;top:0;width:140px;height:140px;border-radius:50%;transition:left 1.4s cubic-bezier(.3,.7,.2,1)}
-.orb.a{left:0;background:radial-gradient(circle at 38% 34%,#effcff,#5ee7f0 30%,#3a7bff 58%,rgba(58,123,255,0) 71%)}
-.orb.b{left:80px;background:radial-gradient(circle at 38% 34%,#fff2f6,#ff5a7a 30%,#a7a0ff 60%,rgba(167,160,255,0) 71%);mix-blend-mode:screen}
-.orbs.apart .orb.a{left:-50px}.orbs.apart .orb.b{left:130px}
-.say{margin-top:34px;display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:600;background:none;border:1.5px solid rgba(205,245,100,.5);border-radius:999px;padding:10px 10px 10px 18px;cursor:pointer;font-family:var(--b);font-size:15px}
+.ph{color:rgba(205,245,100,.4)!important}
+.st:hover b,.tc .city:hover .H{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.gift{display:flex;align-items:center;gap:12px;width:100%;margin-top:30px;background:rgba(255,255,255,.06);border:0;border-radius:12px;padding:10px;color:#fff;cursor:pointer;text-align:left;font:inherit}
+.gift img,.gift i{width:46px;height:46px;border-radius:4px;flex:none;background:rgba(255,255,255,.08);display:block}
+.gift small{display:block;color:var(--mute);font-size:12px}.gift b{font-weight:600;font-size:15px}
+.hint{font-size:13px;color:rgba(255,255,255,.42);margin-top:22px}
+.say{margin-top:28px;display:inline-flex;align-items:center;gap:10px;color:#fff;font:600 15px var(--b);background:none;border:1.5px solid rgba(205,245,100,.5);border-radius:999px;padding:10px 10px 10px 18px;cursor:pointer}
 .say b{color:var(--lime)}.say i{font-style:normal;background:var(--lime);color:#121212;border-radius:999px;padding:6px 12px;font-size:13px}
-.more{margin-top:30px;width:100%}
-.more details{border-top:1px solid rgba(255,255,255,.1);padding:14px 0;text-align:left}.more summary{cursor:pointer;font-weight:500;color:var(--mute);font-size:14px}.more p{margin:8px 0 0;color:var(--mute);font-size:14px}
-.lnk{background:none;border:0;color:var(--mute);font:500 14px var(--b);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px 0;min-height:40px}
-.legal{font-size:11px;color:rgba(255,255,255,.35);margin-top:16px}
-.foot{position:absolute;z-index:6;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom));pointer-events:none}
-.foot>*{pointer-events:auto}
-.next{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px var(--b);background:none;border:0;color:#fff;cursor:pointer}
-.next i{width:52px;height:52px;border-radius:50%;background:rgba(40,40,40,.85);display:grid;place-items:center}
-.next[hidden],.pill[hidden]{display:none}
-.pill{border:0;border-radius:999px;background:#fff;color:#121212;font:700 16px var(--b);padding:0 30px;min-height:52px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.foot .pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));white-space:nowrap}
-.pill.lime{background:var(--lime)}
-.pill:disabled{opacity:.6}
-.scrim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
-.scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
-.sheet{position:absolute;z-index:21;left:0;right:0;bottom:0;background:#1c1c1e;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:78%;display:flex;flex-direction:column}
-.sheet.on{transform:none}
-.grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 16px}
-.sheet h3{margin:0 0 16px;font:700 17px var(--b);color:#fff;text-align:center}
-.sbody{overflow-y:auto;flex:1}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.opts.chips{display:flex;flex-wrap:wrap;justify-content:center}
-.opts button{border:0;background:rgba(255,255,255,.06);color:#fff;border-radius:12px;min-height:54px;font:500 14px var(--b);cursor:pointer;padding:6px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.opts button span{font-size:19px;line-height:1;opacity:.8}
-.opts button[aria-pressed=true]{background:var(--lime);color:#121212}
-.num{display:flex;align-items:center;justify-content:center;gap:26px;padding:6px 0 4px}
-.num button{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font:400 28px var(--b);cursor:pointer;flex:none}
-.num input{width:130px;border:0;background:none;font:800 60px var(--h);font-stretch:125%;color:var(--lime);padding:0;min-height:0;-moz-appearance:textfield}
-.num input::-webkit-inner-spin-button{-webkit-appearance:none}
-.res{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px;text-align:left}
-.res li{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;min-height:52px}
-.res li:hover,.res li[aria-selected=true]{background:rgba(255,255,255,.07)}
-.res img{width:42px;height:42px;border-radius:4px}.res small{display:block;color:var(--mute);font-size:13px}
-.sheet .done{margin-top:16px;width:100%}
-.bdy{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:14px;color:var(--mute)}.bdy input{width:auto;min-height:40px;padding:6px 14px;font-size:15px}
-.toast{position:absolute;z-index:30;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-300%);background:#fff;color:#121212;font-weight:600;padding:10px 16px;border-radius:999px;transition:transform .3s;white-space:nowrap;font-size:14px}
-.toast.on{transform:translate(-50%,0)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.more{margin-top:24px;width:100%}
+.more details{border-top:1px solid rgba(255,255,255,.1);padding:13px 0;text-align:left}.more summary{cursor:pointer;color:var(--mute);font-size:14px}.more p{margin:8px 0 0;color:var(--mute);font-size:14px}
+.lnk{background:none;border:0;color:var(--mute);font:500 14px var(--b);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px 0;min-height:40px}
+.links{margin:0;color:var(--mute);font-size:14px}
+.legal{font-size:11px;color:rgba(255,255,255,.35);margin-top:14px}
+/* footer */
+.foot{position:absolute;z-index:6;left:22px;right:22px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.foot .btn{width:auto;min-width:200px}
+.foot[hidden]{display:none}
+.toast{position:absolute;z-index:30;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;visibility:hidden;background:#fff;color:#121212;font-weight:600;padding:10px 16px;border-radius:999px;transition:transform .3s;white-space:nowrap;font-size:14px}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s,opacity .3s}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -132,108 +126,74 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-o
  <div class="fx" aria-hidden="true"><div class="haze"></div><svg id="globe" viewBox="0 0 600 600"></svg></div>
  <div class="grain" aria-hidden="true"></div>
  <div class="top">
-  <button class="ib" id="back" aria-label="Back" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="mark" role="img" aria-label="Audio Twin Finder"><svg width="26" height="16" viewBox="0 0 28 18" aria-hidden="true"><circle cx="9.5" cy="9" r="7" fill="none" stroke="#121212" stroke-width="2.6"/><circle cx="18.5" cy="9" r="7" fill="none" stroke="#121212" stroke-width="2.6"/></svg></div>
-  <span class="unoff">Unofficial</span>
+  <div class="bar">
+   <button class="ib" id="back" aria-label="Back" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <span class="word">Audio Twin Finder</span>
+   <span class="unoff">Unofficial</span>
+  </div>
+  <div class="prog" id="prog"><b id="progB"></b></div>
  </div>
 
- <!-- 0 -->
- <section class="pg on" data-globe="low" data-next>
-  <div style="flex:.35"></div>
-  <h1 class="H H1">Don't freak out, but your twin is out there</h1>
-  <p class="sub">Let's find them.</p>
-  <p class="live" id="live" hidden><i></i><span id="liveN"></span></p>
- </section>
-
- <!-- 1 -->
- <section class="pg" data-pill="Upload screenshot" data-next="Type it in">
-  <div style="flex:.25"></div>
-  <h2 class="H H2">Show us your twin</h2>
-  <p class="txt">Screenshot the Audio Twin screens in your Wrapped, then drop them here.</p>
-  <div class="reading" id="reading"><div class="spin"></div><span id="rlabel">Reading your twin…</span></div>
+ <!-- intro -->
+ <section class="pg" data-id="intro" data-globe="low">
+  <div style="height:9vh;flex:none"></div>
+  <h1 class="H H1">Don't freak out, but you have a twin</h1>
+  <p class="sub">Wrapped paired you with someone who listens just like you. Let's find them.</p>
+  <div class="reading" id="reading"><div class="spin"></div><span id="rlabel">Reading your screenshot…</span></div>
   <p class="msg" id="rmsg" role="status"></p>
-  <p class="note" style="margin-top:auto">Read on your phone. Screenshots never leave it.</p>
- </section>
-
- <!-- 2 twin city -->
- <section class="pg" data-globe="twin" data-next>
-  <div class="ring"><div><svg width="52" height="32" viewBox="0 0 56 34" aria-hidden="true"><circle cx="20" cy="17" r="13" fill="none" stroke="#b4a7ff" stroke-width="3.5"/><circle cx="36" cy="17" r="13" fill="none" stroke="#cdf564" stroke-width="3.5"/></svg></div></div>
-  <p class="k">Your audio twin is close to</p>
-  <button class="city" data-edit="tw_city"><span class="H H1" id="v_tw_city"></span></button>
-  <p class="msg" id="m2" role="status"></p>
- </section>
-
- <!-- 3 twin stats -->
- <section class="pg" data-next>
-  <p class="k" style="margin-bottom:34px">About your twin</p>
-  <div class="grid">
-   <button class="st" data-edit="tw_age"><span>Age</span><b id="v_tw_age"></b></button>
-   <button class="st" data-edit="tw_sign"><span>Star sign</span><b id="v_tw_sign"></b></button>
-   <button class="st" data-edit="tw_time"><span>Usually listens</span><b id="v_tw_time"></b></button>
-   <button class="st" data-edit="tw_year"><span>Joined Spotify</span><b id="v_tw_year"></b></button>
+  <p class="live" id="live" hidden><i></i><span id="liveN"></span></p>
+  <div style="flex:1;min-height:30px"></div>
+  <div class="choose" style="margin-top:0;position:relative;z-index:3">
+   <label class="btn lime">Upload my Audio Twin screenshot<input type="file" id="file" accept="image/*" multiple aria-label="Upload your Audio Twin screenshot"></label>
+   <button class="btn ghost" data-start>Type it in instead</button>
   </div>
-  <p class="hint">Tap anything to change it</p>
-  <p class="msg" id="m3" role="status"></p>
  </section>
 
- <!-- 4 song -->
- <section class="pg" data-next>
-  <p class="k">From your twin's library</p>
-  <button class="cover" data-edit="song" id="v_cover"><span>Tap to add the song they gifted you</span></button>
-  <p class="songname" id="v_song"></p><p class="artist" id="v_artist"></p>
-  <div class="minor"><button data-edit="genre">Shared genre <b id="v_genre"></b></button><button data-edit="artists">Shared artists <b id="v_artists"></b></button></div>
- </section>
+ <!-- twin questions -->
+ <section class="pg" data-id="tw_city" data-q="city" data-who="tw"><h2 class="H H2">Where's your twin?</h2><p class="sub">The city on your Audio Twin card.</p><div class="ans"></div></section>
+ <section class="pg" data-id="tw_age" data-q="age" data-who="tw"><h2 class="H H2">How old are they?</h2><div class="ans"></div></section>
+ <section class="pg" data-id="tw_sign" data-q="sign" data-who="tw"><h2 class="H H2">Their star sign?</h2><div class="ans"></div></section>
+ <section class="pg" data-id="tw_time" data-q="time" data-who="tw"><h2 class="H H2">When do they usually listen?</h2><div class="ans"></div></section>
+ <section class="pg" data-id="tw_year" data-q="year" data-who="tw" data-optional><h2 class="H H2">When did they join Spotify?</h2><div class="ans"></div></section>
+ <section class="pg" data-id="song" data-q="song" data-optional><h2 class="H H2">What song did they gift you?</h2><p class="sub">From your twin's library, at the end of the story.</p><div class="ans"></div></section>
 
- <!-- 5 me city -->
- <section class="pg" data-globe="me" data-next>
-  <div style="flex:.2"></div>
-  <p class="k">And you're close to</p>
-  <button class="city" data-edit="me_city"><span class="H H1" id="v_me_city"></span></button>
-  <p class="txt">Your twin's Wrapped describes you. This lets their card find yours.</p>
-  <p class="msg" id="m5" role="status"></p>
- </section>
-
- <!-- 6 me stats -->
- <section class="pg" data-next>
-  <p class="k" style="margin-bottom:34px">About you</p>
-  <div class="grid">
-   <button class="st" data-edit="me_age"><span>Age</span><b id="v_me_age"></b></button>
-   <button class="st" data-edit="me_sign"><span>Star sign</span><b id="v_me_sign"></b></button>
-   <button class="st" data-edit="me_time"><span>Usually listens</span><b id="v_me_time"></b></button>
-   <button class="st" data-edit="me_year"><span>Joined Spotify</span><b id="v_me_year"></b></button>
+ <!-- twin card summary -->
+ <section class="pg" data-id="card" data-globe="twin">
+  <div class="tc">
+   <p class="k">Your audio twin is close to</p>
+   <button class="city" data-goto="tw_city"><span class="H H1" id="c_city"></span></button>
+   <div class="grid">
+    <button class="st" data-goto="tw_age"><span>Age</span><b id="c_age"></b></button>
+    <button class="st" data-goto="tw_sign"><span>Star sign</span><b id="c_sign"></b></button>
+    <button class="st" data-goto="tw_time"><span>Usually listens</span><b id="c_time"></b></button>
+    <button class="st" data-goto="tw_year"><span>Joined Spotify</span><b id="c_year"></b></button>
+   </div>
+   <button class="gift" data-goto="song"><span id="c_art"><i></i></span><span><small>From your twin's library</small><b id="c_song"></b></span></button>
+   <p class="hint">Something off? Tap it to change it.</p>
+   <p class="msg" id="cmsg" role="status"></p>
   </div>
-  <p class="msg" id="m6" role="status"></p>
  </section>
 
- <!-- 7 contact -->
- <section class="pg" data-pill="Find my twin" data-lime>
-  <div style="flex:.25"></div>
-  <h2 class="H H2">Where can your twin say hi?</h2>
-  <div style="width:100%;margin-top:34px"><input id="contact" maxlength="80" placeholder="@yourhandle (optional)" aria-label="Your contact handle"></div>
-  <p class="note">Only shown to someone whose card matches yours both ways.</p>
-  <p class="msg" id="m7" role="status"></p>
+ <!-- you -->
+ <section class="pg" data-id="me_city" data-q="city" data-who="me"><h2 class="H H2">Now you. Where are you?</h2><p class="sub">Your twin's Wrapped shows this about you.</p><div class="ans"></div></section>
+ <section class="pg" data-id="me_age" data-q="age" data-who="me"><h2 class="H H2">How old are you?</h2><div class="ans"></div></section>
+ <section class="pg" data-id="me_sign" data-q="sign" data-who="me"><h2 class="H H2">Your star sign?</h2><div class="ans"></div></section>
+ <section class="pg" data-id="contact">
+  <h2 class="H H2">Where can your twin say hi?</h2><p class="sub">Only shown to someone whose card matches yours both ways.</p>
+  <div class="ans"><input class="search" id="contact" maxlength="80" placeholder="@yourhandle" aria-label="Your Instagram or other handle" style="text-align:center"></div>
+  <p class="msg" id="fmsg" role="status"></p>
  </section>
 
- <!-- 8 results -->
- <section class="pg" data-pill="Share this story">
-  <div class="orbs apart" id="orbs"><div class="orb a"></div><div class="orb b"></div></div>
+ <!-- result -->
+ <section class="pg" data-id="result" data-globe="pair">
   <div id="rBody" style="width:100%"></div>
-  <div class="more">
-   <details><summary>How sure is a match?</summary><p>A match means their card describes you and yours describes them, and your shared genre and artist count agree if you both added them. Compare your gifted songs when you say hi.</p></details>
-   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, plus your contact if you added one. No account, no Spotify login. Screenshots are read on your phone and never uploaded.</p></details>
-   <details><summary>Edit or remove my cards</summary><p><button class="lnk" data-goto="2">Edit my cards</button> · <button class="lnk" id="del">Remove me</button></p></details>
-  </div>
+  <div style="flex:1;min-height:320px"></div>
   <p class="legal">Independent fan project. Not affiliated with Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
+  <p class="links"><button class="lnk" data-goto="card">Edit my cards</button> · <button class="lnk" id="del">Remove me</button> · <button class="lnk" id="how">How it works</button></p>
+
  </section>
 
- <div class="foot">
-  <button class="next" id="next"><span id="nextL">Next</span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i></button>
-  <button class="pill" id="cta" hidden></button>
-  <label class="pill lime" id="uplBtn" hidden style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom))">Upload screenshot<input type="file" id="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0" aria-label="Upload Audio Twin screenshots"></label>
- </div>
-
- <div class="scrim" id="scrim"></div>
- <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><h3 id="shT"></h3><div class="sbody" id="shB"></div><button class="pill done" id="shDone">Done</button></div>
+ <div class="foot" id="foot" hidden><button class="btn" id="cta"></button></div>
  <div class="toast" id="toast" role="status"></div>
 </div>
 </div>
@@ -249,112 +209,117 @@ const TIMES=["Early morning","Morning","Afternoon","Early evening","Evening","Ni
 const YEARS=[];for(let y=new Date().getFullYear();y>=2008;y--)YEARS.push(String(y));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const PG=[...document.querySelectorAll(".pg")];
-const S={tw_city:null,tw_age:"",tw_sign:"",tw_time:"",tw_year:"",me_city:null,me_age:"",me_sign:"",me_time:"",me_year:"",song:null,genre:"",artists:"",id:null,token:null,step:0};
+const PG=Object.fromEntries([...document.querySelectorAll(".pg")].map(p=>[p.dataset.id,p]));
+const FLOW=["intro","tw_city","tw_age","tw_sign","tw_time","tw_year","song","card","me_city","me_age","me_sign","contact","result"];
+const S={tw_city:null,tw_age:"",tw_sign:"",tw_time:"",tw_year:"",me_city:null,me_age:"",me_sign:"",song:null,id:null,token:null,cur:"intro"};
+let ret=null,hist=[];
 const cityLabel=c=>c?[c.name,c.country].filter(Boolean).join(", "):"";
-const songLabel=s=>s?(s.artist?`${s.title} – ${s.artist}`:s.title):"";
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)};
 
 // ---------- globe
-let LAND=null,spin=0;const G={mode:"",lon:10,lat:30,hot:[],pinned:false};
+let LAND=null,spin=0;const G={mode:"",lon:10,lat:30,hot:[],arc:null,pinned:false};
 fetch("/vendor/land-110m.json").then(r=>r.json()).then(t=>{LAND=topojson.feature(t,t.objects.land);drawGlobe()}).catch(()=>{});
 const TH=["#ff5a7a","#ff9a3c","#b9f25a","#5ee7f0","#a7a0ff"];
-function globeSVG(lon,lat,hot,size){
+function globeSVG(lon,lat,hot,arc,size){
  if(!LAND||!window.d3)return"";
- const proj=d3.geoOrthographic().scale(size*.47).translate([size/2,size/2]).rotate([-lon,-lat]).clipAngle(90);
- const land=d3.geoPath(proj)(LAND)||"";
+ const proj=d3.geoOrthographic().scale(size*.47).translate([size/2,size/2]).rotate([-lon,-lat]).clipAngle(90),path=d3.geoPath(proj),land=path(LAND)||"";
  let blobs="",r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
  for(let i=0;i<26;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*size*.46;blobs+=`<circle cx="${(size/2+Math.cos(a+spin/60)*d).toFixed(1)}" cy="${(size/2+Math.sin(a+spin/60)*d).toFixed(1)}" r="${(size*(.07+rnd()*.08)).toFixed(1)}" fill="${TH[i%5]}"/>`}
- const hs=hot.map(([lo,la])=>{const p=proj([lo,la]);return p&&d3.geoDistance([lo,la],[lon,lat])<1.5?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${size*.045}" fill="url(#hot)"/>`:""}).join("");
+ const hs=hot.map(([lo,la,col])=>{const p=proj([lo,la]);return p&&d3.geoDistance([lo,la],[lon,lat])<1.55?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${size*.042}" fill="url(#${col||"hot"})"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${size*.008}" fill="#fff"/>`:""}).join("");
+ const ln=arc?`<path d="${path({type:"LineString",coordinates:arc})||""}" fill="none" stroke="#cdf564" stroke-width="${size*.02}" opacity=".35" filter="url(#gl)"/><path d="${path({type:"LineString",coordinates:arc})||""}" fill="none" stroke="#f4ffd0" stroke-width="${size*.005}" stroke-linecap="round"/>`:"";
  return `<defs><clipPath id="lc"><path d="${land}"/></clipPath><clipPath id="sc"><circle cx="${size/2}" cy="${size/2}" r="${size*.47}"/></clipPath>
- <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${size*.04}"/></filter><filter id="gl"><feGaussianBlur stdDeviation="${size*.006}"/></filter>
- <radialGradient id="hot"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe36b"/><stop offset=".55" stop-color="#ff5a7a"/><stop offset="1" stop-color="#ff5a7a" stop-opacity="0"/></radialGradient>
- <radialGradient id="shade" cx="50%" cy="35%" r="60%"><stop offset=".55" stop-color="#121212" stop-opacity="0"/><stop offset="1" stop-color="#121212" stop-opacity=".85"/></radialGradient></defs>
+ <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${size*.04}"/></filter><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${size*.008}"/></filter>
+ <radialGradient id="hot"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe36b"/><stop offset=".6" stop-color="#ff5a7a"/><stop offset="1" stop-color="#ff5a7a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="cool"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#cdf564"/><stop offset=".6" stop-color="#5ee7f0"/><stop offset="1" stop-color="#5ee7f0" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shade" cx="50%" cy="38%" r="60%"><stop offset=".55" stop-color="#121212" stop-opacity="0"/><stop offset="1" stop-color="#121212" stop-opacity=".85"/></radialGradient></defs>
  <circle cx="${size/2}" cy="${size/2}" r="${size*.47}" fill="#101012"/>
  <g clip-path="url(#sc)"><g clip-path="url(#lc)"><rect width="${size}" height="${size}" fill="#3a3550"/><g filter="url(#bl)" opacity=".85">${blobs}</g></g>
- <path d="${land}" fill="none" stroke="#c9c2ff" stroke-width="${size*.006}" filter="url(#gl)" opacity=".7"/>${hs}
- <circle cx="${size/2}" cy="${size/2}" r="${size*.47}" fill="url(#shade)"/></g>`;
+ <path d="${land}" fill="none" stroke="#c9c2ff" stroke-width="${size*.006}" filter="url(#gl)" opacity=".7"/><circle cx="${size/2}" cy="${size/2}" r="${size*.47}" fill="url(#shade)"/>${ln}${hs}</g>`;
 }
 function drawGlobe(){const g=$("globe"),m=G.mode;g.classList.toggle("on",!!m);
- g.style.top={low:"60%",twin:"56%",me:"56%"}[m]||"120%";if(m&&LAND)g.innerHTML=globeSVG(G.lon+spin,G.lat,G.hot,600)}
+ g.style.top={low:"64%",twin:"60%",pair:"38%"}[m]||"115%";g.style.width=m==="pair"?"100%":"125%";if(m&&LAND)g.innerHTML=globeSVG(G.lon+spin,G.lat,G.hot,G.arc,600)}
 let lastT=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function tick(t){if(!reduce&&t-lastT>70&&G.mode&&!G.pinned&&LAND){spin+=.2;lastT=t;drawGlobe()}requestAnimationFrame(tick)}
-requestAnimationFrame(tick);
-function focusGlobe(mode,c){G.mode=mode||"";if(c&&c.lon!=null){G.lon=c.lon;G.lat=Math.max(-50,Math.min(60,c.lat-12));G.hot=[[c.lon,c.lat]];spin=0;G.pinned=true}else{G.pinned=false;G.hot=[];G.lat=30}drawGlobe()}
+(function tick(t){if(!reduce&&t-lastT>70&&G.mode&&!G.pinned&&LAND){spin+=.2;lastT=t;drawGlobe()}requestAnimationFrame(tick)})(0);
+function setGlobe(mode){G.mode=mode||"";G.arc=null;G.hot=[];G.pinned=false;
+ const a=S.tw_city,b=S.me_city,ok=c=>c&&c.lon!=null;
+ if(mode==="twin"&&ok(a)){G.lon=a.lon;G.lat=Math.max(-50,Math.min(55,a.lat-14));G.hot=[[a.lon,a.lat,"hot"]];G.pinned=true;spin=0}
+ else if(mode==="pair"&&ok(a)&&ok(b)){const mid=d3.geoInterpolate([b.lon,b.lat],[a.lon,a.lat])(.5);G.lon=mid[0];G.lat=Math.max(-40,Math.min(50,mid[1]));
+  G.arc=Array.from({length:41},(_,i)=>d3.geoInterpolate([b.lon,b.lat],[a.lon,a.lat])(i/40));G.hot=[[b.lon,b.lat,"cool"],[a.lon,a.lat,"hot"]];G.pinned=true;spin=0}
+ else if(mode==="pair"&&ok(a)){G.lon=a.lon;G.lat=a.lat;G.hot=[[a.lon,a.lat,"hot"]];G.pinned=true;spin=0}
+ else{G.lat=25}drawGlobe()}
 
-// ---------- values
-const PH="Tap to add";
-function paint(){
- const set=(id,v,ph=PH)=>{const e=$("v_"+id);if(!e)return;e.textContent=v||ph;e.classList.toggle("ph",!v)};
- set("tw_city",cityLabel(S.tw_city),"Tap to choose");set("me_city",cityLabel(S.me_city),"Tap to choose");
- for(const p of["tw","me"]){set(p+"_age",S[p+"_age"]);set(p+"_sign",S[p+"_sign"]);set(p+"_time",S[p+"_time"],p==="me"?"Optional":PH);set(p+"_year",S[p+"_year"],"Optional")}
- set("genre",S.genre,"+");set("artists",S.artists,"+");
- $("v_song").textContent=S.song?S.song.title:"";$("v_artist").textContent=S.song?.artist||"";
- $("v_cover").innerHTML=S.song&&S.song.art?`<img src="${esc(S.song.art.replace("200x200","600x600"))}" alt="">`:S.song?`<span>${esc(S.song.title)}</span>`:`<span>Tap to add the song they gifted you</span>`;
+// ---------- question screens
+function build(id){const p=PG[id],q=p.dataset.q,who=p.dataset.who,key=id,A=p.querySelector(".ans");if(!A||!q)return;
+ if(q==="city"||q==="song"){A.innerHTML=`<input class="search" id="in_${id}" placeholder="${q==="song"?"Search the song or artist":"Start typing a city"}" autocomplete="off" aria-label="${q==="song"?"Search song":"Search city"}"><ul class="res" id="ls_${id}" role="listbox"></ul>${p.hasAttribute("data-optional")?`<button class="skip" data-skip>Skip this</button>`:""}`;wireSearch(id,q==="song"?"song":"city")}
+ else if(q==="age")A.innerHTML=`<div class="age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="in_${id}" type="number" inputmode="numeric" placeholder="00" aria-label="Age"><button type="button" data-d="1" aria-label="Older">+</button></div>`;
+ else if(q==="sign")A.innerHTML=`<div class="choice c3">${SIGNS.map(([n,g])=>`<button type="button" data-v="${n}"><span>${g}</span>${n}</button>`).join("")}</div>${who==="me"?`<div class="bd"><label for="bd">Only know your birthday?</label><input id="bd" type="date"></div>`:""}`;
+ else if(q==="time")A.innerHTML=`<div class="choice rows">${TIMES.map(n=>`<button type="button" data-v="${n}">${n}</button>`).join("")}</div>`;
+ else if(q==="year")A.innerHTML=`<div class="choice c4">${YEARS.map(n=>`<button type="button" data-v="${n}">${n}</button>`).join("")}</div><button class="skip" data-skip>It wasn't shown</button>`;
+}
+Object.keys(PG).forEach(build);
+function pressed(id){PG[id].querySelectorAll(".choice button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[id])))}
+document.addEventListener("click",e=>{const p=e.target.closest(".pg.on");if(!p)return;const id=p.dataset.id;
+ const v=e.target.closest(".choice button");if(v){S[id]=v.dataset.v;pressed(id);save();setTimeout(advance,220);return}
+ const d=e.target.closest(".age button");if(d){const i=$("in_"+id);i.value=Math.max(10,Math.min(99,parseInt(i.value||"25",10)+ +d.dataset.d));S[id]=i.value;save();updFoot();return}
+ if(e.target.closest("[data-skip]")){if(id==="song")S.song=null;else S[id]="";save();advance()}});
+document.addEventListener("input",e=>{const m=e.target.id.match(/^in_(tw_age|me_age)$/);if(m){S[m[1]]=e.target.value.replace(/\D/g,"").slice(0,2);updFoot();save()}});
+document.addEventListener("change",e=>{if(e.target.id==="bd"){const d=new Date(e.target.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate(),cut=[20,19,21,20,21,21,23,23,23,23,22,22],i=(day>=cut[m-1]?m:m-1+12)%12;S.me_sign=SIGNS[[9,10,11,0,1,2,3,4,5,6,7,8][i]][0];pressed("me_sign");save();toast(`You're a ${S.me_sign}`);setTimeout(advance,500)}});
+function wireSearch(id,type){const q=$("in_"+id),list=$("ls_"+id);let t=null,seq=0,items=[],idx=-1;
+ const row=it=>type==="song"?`${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span><b>${esc(it.title)}</b><small>${esc(it.artist)}</small></span>`:`<span><b>${esc(it.name)}</b><small>${esc([it.region,it.country].filter(Boolean).join(", "))}</small></span>`;
+ const draw=()=>{list.innerHTML=items.length?items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join(""):(q.value.trim().length>1?`<li class="empty" aria-disabled="true">${type==="song"?"Nothing found. Press Enter to use what you typed.":"No city found. Try the English name."}</li>`:"")};
+ const pick=i=>{const it=items[i];if(!it)return;S[id]=it;save();q.blur();setTimeout(advance,150)};
+ q.addEventListener("input",()=>{clearTimeout(t);const v=q.value.trim();if(v.length<2){items=[];draw();return}t=setTimeout(async()=>{const my=++seq;try{const d=await (await fetch(`/api/search?type=${type}&q=${encodeURIComponent(v)}`)).json();if(my===seq){items=d.results||[];idx=-1;draw()}}catch(e){}},180)});
+ q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);draw();e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();if(items.length)pick(Math.max(0,idx));else if(type==="song"&&q.value.trim()){S[id]={title:q.value.trim(),artist:"",art:""};save();advance()}}});
+ list.addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)pick(+li.dataset.i)});
 }
 
-// ---------- sheet
-const LABELS={tw_city:"Where's your twin?",me_city:"Where are you?",tw_age:"Your twin's age",me_age:"Your age",tw_sign:"Their star sign",me_sign:"Your star sign",tw_time:"They usually listen in the…",me_time:"You usually listen in the…",tw_year:"They joined Spotify in",me_year:"You joined Spotify in",song:"The song they gifted you",genre:"Your shared top genre",artists:"Shared top artists"};
-let editing=null;
-function openSheet(key){editing=key;$("shT").textContent=LABELS[key];let h="";const kind=key.replace(/^(tw|me)_/,"");
- if(kind==="city"||key==="song")h=`<input id="q" placeholder="${key==="song"?"Search song or artist":"Start typing a city"}" autocomplete="off" value="${esc(key==="song"?songLabel(S.song):"")}"><ul class="res" id="ql" role="listbox"></ul>`;
- else if(kind==="age"||key==="artists")h=`<div class="num"><button type="button" data-d="-1" aria-label="Less">−</button><input id="n" type="number" inputmode="numeric" value="${esc(S[key])}" placeholder="${key==="artists"?"0":"25"}" aria-label="${LABELS[key]}"><button type="button" data-d="1" aria-label="More">+</button></div>`;
- else if(kind==="sign")h=`<div class="opts">${SIGNS.map(([n,g])=>`<button type="button" data-v="${n}" aria-pressed="${S[key]===n}"><span>${g}</span>${n}</button>`).join("")}</div>${key==="me_sign"?`<div class="bdy"><label for="bd">Not sure? Birthday</label><input id="bd" type="date"></div>`:""}`;
- else if(kind==="time")h=`<div class="opts chips">${TIMES.map(n=>`<button type="button" data-v="${n}" aria-pressed="${S[key]===n}">${n}</button>`).join("")}</div>`;
- else if(kind==="year")h=`<div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${YEARS.map(n=>`<button type="button" data-v="${n}" aria-pressed="${S[key]===n}">${n}</button>`).join("")}</div>`;
- else if(key==="genre")h=`<input id="g" maxlength="60" placeholder="e.g. Desi Pop" value="${esc(S.genre)}">`;
- $("shB").innerHTML=h;$("scrim").classList.add("on");$("sheet").classList.add("on");
- const q=$("q");if(q){wireSearch(q,key);setTimeout(()=>q.focus(),280)}const n=$("n");if(n)setTimeout(()=>n.focus(),280);
- const bd=$("bd");if(bd)bd.addEventListener("change",()=>{const d=new Date(bd.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate(),cut=[20,19,21,20,21,21,23,23,23,23,22,22],i=(day>=cut[m-1]?m:m-1+12)%12;S.me_sign=SIGNS[[9,10,11,0,1,2,3,4,5,6,7,8][i]][0];commit()});
-}
-function commit(){if(!editing)return;const n=$("n");if(n){const v=parseInt(n.value,10),lo=editing==="artists"?0:10,hi=editing==="artists"?100:99;S[editing]=Number.isFinite(v)?String(Math.max(lo,Math.min(hi,v))):""}
- const g=$("g");if(g)S.genre=g.value.trim();paint();save();$("scrim").classList.remove("on");$("sheet").classList.remove("on");editing=null;refreshGlobe();document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"))}
-$("shB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!editing)return;
- if(b.dataset.d){const n=$("n"),lo=editing==="artists"?0:10;n.value=Math.max(lo,Math.min(99,parseInt(n.value||(editing==="artists"?"0":"25"),10)+ +b.dataset.d));return}
- if(b.dataset.v){S[editing]=S[editing]===b.dataset.v?"":b.dataset.v;commit()}});
-$("shDone").addEventListener("click",commit);$("scrim").addEventListener("click",commit);
-document.addEventListener("keydown",e=>{if(!editing)return;if(e.key==="Escape")commit();if(e.key==="Enter"&&($("n")||$("g"))){e.preventDefault();commit()}});
-function wireSearch(q,key){const list=$("ql"),type=key==="song"?"song":"city";let t=null,seq=0,items=[],idx=-1;
- const row=it=>type==="song"?`${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span>${esc(it.title)}<small>${esc(it.artist)}</small></span>`:`<span>${esc(it.name)}<small>${esc([it.region,it.country].filter(Boolean).join(", "))}</small></span>`;
- const draw=()=>{list.innerHTML=items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join("")};
- const pick=i=>{const it=items[i];if(it){S[key]=it;commit()}};
- q.addEventListener("input",()=>{clearTimeout(t);const v=q.value.trim();if(v.length<2){items=[];draw();return}t=setTimeout(async()=>{const my=++seq;try{const d=await (await fetch(`/api/search?type=${type}&q=${encodeURIComponent(v)}`)).json();if(my===seq){items=d.results||[];idx=-1;draw()}}catch(e){}},200)});
- q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);draw();e.preventDefault()}else if(e.key==="Enter"){e.stopPropagation();e.preventDefault();if(items.length)pick(Math.max(0,idx));else if(type==="song"&&q.value.trim()){S.song={title:q.value.trim(),artist:"",art:""};commit()}}});
- list.addEventListener("click",e=>{const li=e.target.closest("li");if(li)pick(+li.dataset.i)});
- if(q.value.length>1)q.dispatchEvent(new Event("input"));
-}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)openSheet(b.dataset.edit)});
+// ---------- card + values
+function paintCard(){const set=(id,v,ph="Tap to add")=>{const e=$(id);e.textContent=v||ph;e.classList.toggle("ph",!v)};
+ set("c_city",cityLabel(S.tw_city));set("c_age",S.tw_age);set("c_sign",S.tw_sign);set("c_time",S.tw_time);set("c_year",S.tw_year,"Not shown");
+ set("c_song",S.song?(S.song.artist?`${S.song.title} – ${S.song.artist}`:S.song.title):"","Add the gifted song");
+ $("c_art").innerHTML=S.song&&S.song.art?`<img src="${esc(S.song.art)}" alt="">`:"<i></i>"}
 
 // ---------- state
-const KEYS=["tw_city","tw_age","tw_sign","tw_time","tw_year","me_city","me_age","me_sign","me_time","me_year","song","genre","artists","id","token","step"];
-const LS="fmat6";
+const KEYS=["tw_city","tw_age","tw_sign","tw_time","tw_year","me_city","me_age","me_sign","song","id","token","cur"];
+const LS="fmat7";
 function save(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);o.contact=$("contact").value.trim();localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(!o)return null;KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});$("contact").value=o.contact||"";return o}catch(e){return null}}
-$("contact").addEventListener("change",save);
-const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign,time:S.me_time,year:S.me_year},genre:S.genre,artists:S.artists,song:S.song,contact:$("contact").value.trim(),id:S.id,token:S.token});
+$("contact").addEventListener("input",save);
+const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign},song:S.song,contact:$("contact").value.trim(),id:S.id,token:S.token});
 
 // ---------- navigation
-function refreshGlobe(){const m=PG[S.step].dataset.globe;focusGlobe(m,m==="twin"?S.tw_city:m==="me"?S.me_city:null)}
-function go(n){n=Math.max(0,Math.min(PG.length-1,n));S.step=n;const p=PG[n];PG.forEach((x,i)=>x.classList.toggle("on",i===n));p.scrollTop=0;
- $("back").disabled=n===0;
- const nx=p.dataset.next;$("next").hidden=nx===undefined;$("nextL").textContent=nx||"Next";
- const pill=p.dataset.pill,c=$("cta");$("uplBtn").hidden=n!==1;c.hidden=!pill||n===1;c.textContent=pill||"";c.classList.toggle("lime","lime"in p.dataset);
- if(nx!==undefined&&pill&&n!==1)$("next").hidden=true;
- refreshGlobe();save()}
-$("back").addEventListener("click",()=>go(S.step-1));
-document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g)go(+g.dataset.goto)});
-function need(list,mid){const bad=list.filter(([,ok])=>!ok);document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
- bad.forEach(([k])=>document.querySelector(`[data-edit="${k}"]`)?.classList.add("bad"));
- const m=$(mid);if(m){m.className="msg"+(bad.length?" err":"");m.textContent=bad.length?`Add the ${bad.map(b=>b[2]).join(", ")} to continue.`:""}
- if(bad.length)openSheet(bad[0][0]);return!bad.length}
-const GATE={2:()=>need([["tw_city",!!S.tw_city,"city"]],"m2"),3:()=>need([["tw_age",!!S.tw_age,"age"],["tw_sign",!!S.tw_sign,"star sign"],["tw_time",!!S.tw_time,"listening time"]],"m3"),
- 5:()=>need([["me_city",!!S.me_city,"your city"]],"m5"),6:()=>need([["me_age",!!S.me_age,"your age"],["me_sign",!!S.me_sign,"your star sign"]],"m6")};
-$("next").addEventListener("click",()=>{const n=S.step;if(n===1)return go(2);if(GATE[n]&&!GATE[n]())return;go(n+1)});
-$("cta").addEventListener("click",()=>{if(S.step===7)find();else if(S.step===8)shareStory()});
+const REQ={tw_city:()=>!!S.tw_city,tw_age:()=>!!S.tw_age,tw_sign:()=>!!S.tw_sign,tw_time:()=>!!S.tw_time,me_city:()=>!!S.me_city,me_age:()=>!!S.me_age,me_sign:()=>!!S.me_sign};
+const TWIN=["tw_city","tw_age","tw_sign","tw_time"];
+function show(id,dir=1){const prev=S.cur;S.cur=id;Object.entries(PG).forEach(([k,p])=>{p.classList.toggle("on",k===id);p.classList.toggle("left",k!==id&&dir<0)});
+ const p=PG[id];p.scrollTop=0;
+ if(p.dataset.q==="age"){const i=$("in_"+id);i.value=S[id]||""}
+ if(p.querySelector(".choice"))pressed(id);
+ const si=$("in_"+id);if(si&&(p.dataset.q==="city"||p.dataset.q==="song")){si.value="";$("ls_"+id).innerHTML="";if(matchMedia("(hover:hover)").matches)setTimeout(()=>si.focus(),350)}
+ if(id==="card")paintCard();
+ $("back").disabled=id==="intro";
+ const qi=FLOW.indexOf(id);$("prog").style.opacity=id==="intro"||id==="result"?0:1;$("progB").style.width=`${Math.round(qi/(FLOW.length-1)*100)}%`;
+ setGlobe(p.dataset.globe);updFoot();save()}
+function updFoot(){const id=S.cur,f=$("foot"),c=$("cta");let t="";
+ if(id==="tw_age"||id==="me_age")t=S[id]?"Next":"";
+ else if(id==="card")t="That's my twin";else if(id==="contact")t="Find my twin";else if(id==="result")t="Share this story";
+ f.hidden=!t;c.textContent=t;c.classList.toggle("lime",id==="card"||id==="contact")}
+function go(id){hist.push(S.cur);show(id,1)}
+function advance(){const id=S.cur;
+ if(ret){const r=ret;ret=null;return go(r)}
+ if(id==="tw_city"&&S.tw_age&&S.tw_sign&&S.tw_time&&S.cameFromShot)return go("card");
+ go(FLOW[FLOW.indexOf(id)+1])}
+$("back").addEventListener("click",()=>{ret=null;const p=hist.pop()||FLOW[Math.max(0,FLOW.indexOf(S.cur)-1)];show(p,-1)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(!g)return;if(S.cur==="card"||S.cur==="result")ret=g.dataset.goto==="card"?null:"card";go(g.dataset.goto)});
+document.addEventListener("click",e=>{if(e.target.closest("[data-start]"))go("tw_city")});
+$("cta").addEventListener("click",()=>{const id=S.cur;
+ if(id==="tw_age"||id==="me_age")advance();
+ else if(id==="card"){const miss=TWIN.filter(k=>!REQ[k]());if(miss.length){$("cmsg").textContent="Add the missing parts first.";ret="card";return go(miss[0])}go(S.me_city&&S.me_age&&S.me_sign?"contact":"me_city")}
+ else if(id==="contact")find();else if(id==="result")shareStory()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&/^in_(tw|me)_age$/.test(e.target.id)&&S[S.cur]){e.preventDefault();advance()}if(e.key==="Enter"&&e.target.id==="contact"){e.preventDefault();find()}});
 
 // ---------- screenshot reading (on device)
 let tessP=null;
-const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error("Couldn't load the reader. Check your connection."))};document.head.appendChild(sc)}));
+const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error("Couldn't load the reader. Check your connection, or type it in."))};document.head.appendChild(sc)}));
 async function prep(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1400/bmp.width);
  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext("2d");x.drawImage(bmp,0,0,c.width,c.height);
  const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0,lo=255,hi=0;
@@ -364,75 +329,68 @@ async function prep(file){const bmp=await createImageBitmap(file);const k=Math.m
  x.putImageData(im,0,0);return c}
 async function readShots(files){
  files=[...files].filter(f=>f.type.startsWith("image/")).slice(0,3);if(!files.length)return;
- const m=$("rmsg");m.textContent="";m.className="msg";$("reading").classList.add("on");let worker=null;
+ const m=$("rmsg");m.textContent="";$("reading").classList.add("on");let worker=null;
  try{const T=await loadTess();
-  worker=await T.createWorker("eng",1,{logger:e=>{if(e.status==="recognizing text")$("rlabel").textContent=`Reading your twin… ${Math.round(e.progress*100)}%`}});
+  worker=await T.createWorker("eng",1,{logger:e=>{if(e.status==="recognizing text")$("rlabel").textContent=`Reading your screenshot… ${Math.round(e.progress*100)}%`}});
   let text="";for(const f of files){const {data}=await worker.recognize(await prep(f));text+="\n"+data.text}
   const o=parseTwin(text);
-  if(!o.found)throw new Error("Couldn't spot your twin on that one. Try the screen that says \"you have a twin\", or tap Type it in.");
+  if(!o.found)throw new Error("We couldn't find your twin on that screenshot. Try the screen that says \"you have a twin\", or type it in.");
   if(o.city){try{const r=await (await fetch(`/api/search?type=city&q=${encodeURIComponent(o.city)}`)).json();const nz=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
    S.tw_city=(r.results||[]).find(c=>!o.country||nz(c.country).includes(nz(o.country))||nz(o.country).includes(nz(c.country)))||(o.country?null:r.results?.[0])||null}catch(e){}}
-  if(o.age)S.tw_age=String(o.age);if(o.sign)S.tw_sign=o.sign;if(o.time)S.tw_time=o.time;if(o.year)S.tw_year=String(o.year);if(o.genre)S.genre=o.genre;if(o.artists!=null)S.artists=String(o.artists);
+  if(o.age)S.tw_age=String(o.age);if(o.sign)S.tw_sign=o.sign;if(o.time)S.tw_time=o.time;if(o.year)S.tw_year=String(o.year);
   if(o.song_title){S.song={title:o.song_title,artist:o.song_artist||"",art:""};try{const r=await (await fetch(`/api/search?type=song&q=${encodeURIComponent(o.song_title+" "+(o.song_artist||""))}`)).json();if(r.results?.[0])S.song=r.results[0]}catch(e){}}
-  paint();save();go(2);const m2=$("m2");m2.className="msg ok";m2.textContent="Filled in from your screenshot. Tap anything to fix it.";
- }catch(e){m.className="msg err";m.textContent=e.message}
- finally{$("reading").classList.remove("on");$("rlabel").textContent="Reading your twin…";$("file").value="";if(worker)worker.terminate()}
+  save();go("card");const miss=TWIN.filter(k=>!REQ[k]());const cm=$("cmsg");cm.className="msg"+(miss.length?"":" ok");cm.textContent=miss.length?"We couldn't read everything. Tap the faded parts to add them.":"Read from your screenshot. Tap anything to fix it.";
+ }catch(e){m.textContent=e.message}
+ finally{$("reading").classList.remove("on");$("rlabel").textContent="Reading your screenshot…";$("file").value="";if(worker)worker.terminate()}
 }
 $("file").addEventListener("change",e=>readShots(e.target.files));
-document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&S.step<=3){go(1);readShots(f)}});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&(S.cur==="intro"||S.cur==="card"))readShots(f)});
 
 // ---------- matching
 async function call(body){const r=await fetch("/api/twin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}
 async function find(){const c=$("cta");c.disabled=true;const old=c.textContent;c.textContent="Searching…";
- try{const d=await call(payload());S.id=d.id;S.token=d.token;go(8);render(d);loadCount()}
- catch(e){if(S.step===8)toast(e.message);else{const m=$("m7");m.className="msg err";m.textContent=e.message}}
- finally{c.disabled=false;if(S.step===7)c.textContent=old}}
-function render(d){
- const best=d.matches[0],top=best?.level||0,orbs=$("orbs");orbs.classList.add("apart");setTimeout(()=>orbs.classList.toggle("apart",top<2),400);
- let h="";
+ try{const d=await call(payload());S.id=d.id;S.token=d.token;go("result");render(d);loadCount()}
+ catch(e){if(S.cur==="result")toast(e.message);else $("fmsg").textContent=e.message}
+ finally{c.disabled=false;if(S.cur!=="result")c.textContent=old}}
+function render(d){const best=d.matches[0],top=best?.level||0;let h="";
  if(best&&top>=2){const p=best.me;
-  h=`<h2 class="H H2">How you're connected</h2><p class="txt">Your twin is close to <b style="color:#fff">${esc(cityLabel(p.city))}</b>. ${esc(p.age)}, ${esc(p.sign)}${p.time?`, listens in the ${esc(p.time.toLowerCase())}`:""}.</p>`;
-  h+=best.contact?`<button class="say" data-copy="${esc(best.contact)}">Say hi <b>${esc(best.contact)}</b><i>Copy</i></button>`:`<p class="note" style="margin-top:26px">They haven't left a contact yet. Check back soon.</p>`;
- }else if(best){const p=best.me;
-  h=`<h2 class="H H2">Someone's close</h2><p class="txt">A listener in <b style="color:#fff">${esc(cityLabel(p.city))}</b> fits your twin's card, but their card doesn't describe you yet. Could be a coincidence.</p>`;
- }else{
-  h=`<h2 class="H H2">You're on the map</h2><p class="txt">Your twin hasn't posted yet${d.inCity?`, but ${d.inCity} ${d.inCity===1?"person":"people"} from ${esc(S.tw_city?.name||"their city")} already ${d.inCity===1?"has":"have"}`:""}. Share your story so they find this. We'll check again when you come back.</p>`;
- }
- if(d.matches.length>1)h+=`<p class="note" style="margin-top:20px">${d.matches.length-1} more ${d.matches.length===2?"listener looks":"listeners look"} close.</p>`;
- h+=`<p><button class="lnk" id="recheck">Check again</button></p>`;
- $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);makeStory();
-}
+  h=`<h2 class="H H1">How you're connected</h2><p class="sub">Your audio twin is close to <b style="color:#fff">${esc(cityLabel(p.city))}</b>. ${esc(p.age)}, ${esc(p.sign)}${p.time?`, listens in the ${esc(p.time.toLowerCase())}`:""}.</p>`;
+  h+=best.contact?`<button class="say" data-copy="${esc(best.contact)}">Say hi <b>${esc(best.contact)}</b><i>Copy</i></button>`:`<p class="sub">They haven't left a handle yet. Check back soon.</p>`;
+ }else if(best){h=`<h2 class="H H1">Someone's close</h2><p class="sub">A listener in <b style="color:#fff">${esc(cityLabel(best.me.city))}</b> fits your twin's card, but their card doesn't describe you yet.</p>`}
+ else{const cn=esc(S.tw_city?.name||"their city");h=`<h2 class="H H1">You're on the map</h2><p class="sub">Your twin hasn't posted yet${d.inCity?`. ${d.inCity} ${d.inCity===1?"person":"people"} from ${cn} ${d.inCity===1?"is":"are"} already here`:""}. Share your story so they find you. We'll check again when you come back.</p>`}
+ h+=`<button class="lnk" id="recheck" style="margin-top:8px">Check again</button>`;
+ $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);makeStory()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
-$("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}S.id=S.token=null;save();toast("Removed. Nothing of yours is left.");go(0);loadCount()});
+$("how").addEventListener("click",()=>toast("Matches show when your cards describe each other"));
+$("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}S.id=S.token=null;save();hist=[];toast("Removed. Nothing of yours is left.");show("intro",-1);loadCount()});
 
-// ---------- story image (1080×1920)
+// ---------- story image (1080×1920), the Wrapped twin card
 let storyBlob=null,storyURL="";
 async function makeStory(){
  try{await Promise.all([document.fonts.load('800 60px Archivo'),document.fonts.load('400 40px "Instrument Sans"')])}catch(e){}
  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  x.fillStyle="#121212";x.fillRect(0,0,W,H);
  const rg=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(18,18,18,0)");x.fillStyle=g;x.fillRect(0,0,W,H)};
- rg(1080,0,700,"rgba(167,160,255,.18)");rg(0,1920,800,"rgba(108,150,60,.25)");
- const c0=S.tw_city;const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1300" viewBox="0 0 600 600">${globeSVG(c0?.lon??10,(c0?.lat??40)-12,c0&&c0.lon!=null?[[c0.lon,c0.lat]]:[],600)}</svg>`;
- await new Promise(res=>{const im=new Image();im.onload=()=>{x.globalAlpha=.92;x.drawImage(im,(W-1300)/2,1080,1300,1300);x.globalAlpha=1;res()};im.onerror=res;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+ rg(1080,0,700,"rgba(167,160,255,.16)");rg(0,1920,800,"rgba(108,150,60,.22)");
+ const c0=S.tw_city;const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1300" viewBox="0 0 600 600">${globeSVG(c0?.lon??10,(c0?.lat??40)-14,c0&&c0.lon!=null?[[c0.lon,c0.lat,"hot"]]:[],null,600)}</svg>`;
+ await new Promise(res=>{const im=new Image();im.onload=()=>{x.globalAlpha=.92;x.drawImage(im,(W-1300)/2,1100,1300,1300);x.globalAlpha=1;res()};im.onerror=res;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
  x.textAlign="center";const wide=v=>{if("fontStretch"in x)x.fontStretch=v?"expanded":"normal"};
- x.fillStyle="#fff";x.beginPath();x.arc(540,190,50,0,7);x.fill();x.strokeStyle="#121212";x.lineWidth=6;[521,559].forEach(cx=>{x.beginPath();x.arc(cx,190,17,0,7);x.stroke()});
- wide(1);x.fillStyle="#cdf564";x.font="700 40px Archivo, sans-serif";x.fillText("My audio twin is close to",540,360);
+ wide(0);x.fillStyle="rgba(255,255,255,.75)";x.font='600 34px "Instrument Sans", sans-serif';x.fillText("Wrapped 2026 · Audio Twin",540,200);
+ wide(1);x.fillStyle="#cdf564";x.font="700 42px Archivo, sans-serif";x.fillText("My audio twin is close to",540,360);
  const city=cityLabel(c0)||"Somewhere";let fs=76;x.font=`800 ${fs}px Archivo, sans-serif`;while(x.measureText(city).width>940&&fs>44){fs-=4;x.font=`800 ${fs}px Archivo, sans-serif`}x.fillText(city,540,450);
- [["Age",S.tw_age||"?"],["Star sign",S.tw_sign||"?"],["Usually listens",S.tw_time||"?"],["Joined Spotify",S.tw_year||"—"]].forEach(([k,v],i)=>{const cx=i%2?760:320,cy=610+Math.floor(i/2)*220;wide(0);x.fillStyle="#fff";x.font='400 42px "Instrument Sans", sans-serif';x.fillText(k,cx,cy);wide(1);x.fillStyle="#cdf564";x.font="800 52px Archivo, sans-serif";x.fillText(String(v),cx,cy+74)});
+ [["Age",S.tw_age||"?"],["Star sign",S.tw_sign||"?"],["Usually listens",S.tw_time||"?"],["Joined Spotify",S.tw_year||"—"]].forEach(([k,v],i)=>{const cx=i%2?760:320,cy=620+Math.floor(i/2)*220;wide(0);x.fillStyle="#fff";x.font='400 42px "Instrument Sans", sans-serif';x.fillText(k,cx,cy);wide(1);x.fillStyle="#cdf564";x.font="800 52px Archivo, sans-serif";x.fillText(String(v),cx,cy+74)});
  wide(0);x.fillStyle="#fff";x.beginPath();x.roundRect(290,1700,500,110,55);x.fill();x.fillStyle="#121212";x.font='700 42px "Instrument Sans", sans-serif';x.fillText("Is it you?",540,1770);
  x.fillStyle="rgba(255,255,255,.7)";x.font='500 32px "Instrument Sans", sans-serif';x.fillText(location.host||"find-my-audio-twin-brown.vercel.app",540,1868);
- storyURL=c.toDataURL("image/png");c.toBlob(b=>storyBlob=b,"image/png");
-}
+ storyURL=c.toDataURL("image/png");c.toBlob(b=>storyBlob=b,"image/png")}
 async function shareStory(){if(!storyURL)await makeStory();const text=`Looking for my Audio Twin 👀 ${location.origin}`;
  try{if(storyBlob&&navigator.canShare){const f=new File([storyBlob],"audio-twin.png",{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}}catch(e){if(e.name==="AbortError")return}
  const a=document.createElement("a");a.href=storyURL;a.download="audio-twin.png";document.body.appendChild(a);a.click();a.remove();toast("Saved. Post it to your story.")}
 async function loadCount(){try{const d=await (await fetch("/api/twin")).json();if(d.count>0){$("liveN").textContent=`${d.count.toLocaleString()} ${d.count===1?"person is":"people are"} looking`;$("live").hidden=false}}catch(e){}}
 
-const saved=restore();paint();loadCount();
-if(saved&&S.id){go(8);$("rBody").innerHTML=`<div class="spin" style="margin:30px auto"></div>`;find()}
-else go(saved&&S.step>0&&S.step<8?S.step:0);
+const saved=restore();loadCount();
+if(saved&&S.id){show("result");$("rBody").innerHTML=`<div class="spin" style="margin:30px auto"></div>`;find()}
+else show(saved&&PG[S.cur]&&S.cur!=="result"?S.cur:"intro");
 window.__story=()=>makeStory().then(()=>storyURL);
 }
 </script>
