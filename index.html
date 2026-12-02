@@ -4,293 +4,266 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Find Your Audio Twin · for Spotify Wrapped 2026</title>
-<meta name="description" content="Wrapped 2026 paired you with an Audio Twin somewhere in the world. Upload your screenshot and find them.">
-<meta property="og:title" content="Find your Audio Twin">
-<meta property="og:description" content="Wrapped says you have a twin. Upload your screenshot and find them.">
+<meta name="description" content="Wrapped 2026 paired you with an Audio Twin somewhere in the world. Drop your screenshot and find them.">
+<meta property="og:title" content="Somewhere out there, someone listens like you.">
+<meta property="og:description" content="Wrapped says you have an Audio Twin. Find them.">
 <meta property="og:image" content="https://find-my-audio-twin-brown.vercel.app/api/og">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#121212">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='32' r='20' fill='%23ffffff'/%3E%3Ccircle cx='40' cy='32' r='20' fill='%231ed760' stroke='%23121212' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ff3ea5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3ea5'/%3E%3Ccircle cx='25' cy='32' r='14' fill='%23111'/%3E%3Ccircle cx='39' cy='32' r='14' fill='none' stroke='%23111' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ff:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--bg:#121212;--s1:#181818;--s2:#242424;--s3:#2e2e2e;--ink:#fff;--mute:#b3b3b3;--dim:#7a7a7a;--g:#1ed760;--g2:#1db954;--pink:#ff4ecd;--violet:#7c5cff;--err:#ff5c5c;
---twin:linear-gradient(140deg,#ff4ecd 0%,#7c5cff 52%,#1ed760 100%)}
+/* VOICE: loud, cheeky, a continuation of your Wrapped story
+   IDEA: an Instagram/Wrapped story you tap through, one claim per screen
+   PICTURE: each screen is a flat color field with giant condensed type and one abstract shape
+   COLOUR and TYPE: hot pink, acid yellow, cobalt, tangerine, lilac, signal red; ink black; Big Shoulders Display + Instrument Sans
+   LAYOUT: phone-sized story frame, segmented progress on top, content stacked, actions pinned low */
+:root{--ink:#111;--paper:#fff;--h:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--b:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--pink:#ff3ea5;--acid:#e4ff3a;--cobalt:#2340ff;--tang:#ff6a1a;--lilac:#c9b6ff;--red:#ff2d3a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.5 var(--ff);overflow-x:clip;min-height:100dvh;
-background:radial-gradient(900px 500px at 85% -10%,rgba(124,92,255,.28),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(30,215,96,.16),transparent 60%),var(--bg) no-repeat}
-h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.02em;line-height:1.02;text-wrap:balance}
-h1{font-size:clamp(40px,10vw,64px)}h2{font-size:clamp(28px,7vw,40px)}h3{font-size:18px;font-weight:800;letter-spacing:0}
-p{margin:0}
-.app{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
-.bar{display:flex;align-items:center;gap:10px;padding:6px 0 18px}
-.mark{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
-.mark svg{flex:none}
-.unoff{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--s3);border-radius:999px;padding:4px 10px;white-space:nowrap}
-.prog{display:flex;gap:6px;margin:0 0 26px}.prog i{flex:1;height:4px;border-radius:4px;background:var(--s3);transition:background .3s}.prog i.on{background:var(--g)}
-.step{display:none;animation:in .35s ease both}.step.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-@media(prefers-reduced-motion:reduce){.step,.spin,.pulse{animation:none!important}}
-.lead{color:var(--mute);font-size:18px;margin-top:14px}
-.eyebrow{color:var(--g);font-weight:800;font-size:14px;margin-bottom:10px}
-.live{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:var(--s2);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
-.live[hidden]{display:none}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--g);animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.25}}
-.hero-art{margin:28px 0 8px;position:relative;height:200px}
-.hero-art .c{position:absolute;width:170px;height:230px;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:800;box-shadow:0 20px 40px rgba(0,0,0,.45)}
-.hero-art .c small{display:block;font-weight:600;opacity:.85;font-size:12px}
-.hero-art .a{left:4%;top:0;background:var(--s2);transform:rotate(-7deg)}
-.hero-art .b{left:calc(4% + 140px);top:-10px;background:var(--twin);transform:rotate(6deg)}
-.hero-art .q{position:absolute;left:calc(4% + 118px);top:70px;width:54px;height:54px;border-radius:50%;background:var(--g);color:#000;display:grid;place-items:center;font-weight:900;font-size:26px;z-index:2;box-shadow:0 0 0 6px var(--bg)}
-.how{display:grid;gap:14px;margin:30px 0}
-.how div{display:flex;gap:14px;align-items:flex-start}
-.how b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:14px}
-.how span{color:var(--mute)}.how strong{color:var(--ink);font-weight:700}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--g);color:#000;font:800 17px var(--ff);cursor:pointer;transition:transform .12s,background .2s;text-decoration:none}
-.btn:hover{background:#3be477;transform:scale(1.015)}.btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.5;cursor:default;transform:none}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid #727272}.btn.alt:hover{border-color:#fff;background:transparent}
-.btn.white{background:#fff}
-.link{background:none;border:0;color:var(--mute);font:700 15px var(--ff);cursor:pointer;padding:12px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
-.link:hover{color:#fff}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stack{display:grid;gap:12px;margin-top:26px}
-.fine{color:var(--dim);font-size:13px;text-align:center;margin-top:16px}
-.guide{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin:24px 0;background:var(--s1);border-radius:18px;padding:16px}
-.phone{width:120px;height:210px;border-radius:20px;border:3px solid #3a3a3a;background:var(--twin);position:relative;overflow:hidden;padding:18px 10px}
-.phone i{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.85);margin:7px 0}
-.phone i.s{width:60%}.phone i.m{width:80%}.phone i.big{height:12px;width:90%;background:#fff}
-.phone .shot{position:absolute;inset:0;border:3px solid #fff;border-radius:17px;animation:flash 2.4s infinite;opacity:0}
-@keyframes flash{0%,70%{opacity:0}75%{opacity:1}100%{opacity:0}}
-.guide ol{margin:0;padding-left:20px;color:var(--mute)}.guide li{margin:6px 0}.guide li b{color:#fff}
-.up{position:relative}
-.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.up.over .btn{background:#fff}
-.reading{display:none;align-items:center;gap:14px;background:var(--s1);border-radius:16px;padding:16px;margin-top:16px}
-.reading.on{display:flex}
-.reading img{width:46px;height:80px;object-fit:cover;border-radius:6px}
-.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--s3);border-top-color:var(--g);animation:sp .8s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
-.msg{margin-top:14px;font-weight:700;min-height:1.5em}.msg.err{color:var(--err)}.msg.ok{color:var(--g)}
-.tcard{background:var(--twin);border-radius:24px;padding:22px 20px;margin-top:22px;color:#fff;box-shadow:0 24px 60px rgba(124,92,255,.25)}
-.tcard .hd{font-weight:900;font-size:22px;line-height:1.1;margin-bottom:6px}
-.tcard .sub{opacity:.9;font-size:14px}
-.card{background:var(--s1);border-radius:24px;padding:22px 20px;margin-top:22px}
-.f{margin-top:16px}
-.f>label,.f>.lbl{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
-.f small{font-weight:500;opacity:.75}
-.tcard .f>label,.tcard .f>.lbl{color:#fff}
-input,select{width:100%;font:500 16px var(--ff);padding:12px 14px;min-height:50px;border-radius:10px;border:2px solid transparent;background:#fff;color:#121212;outline:none}
-.card input,.card select{background:var(--s2);color:#fff}
-.card input::placeholder{color:#8a8a8a}
-input:focus,select:focus{border-color:var(--g)}
-.tcard input:focus,.tcard select:focus{border-color:#121212}
-.bad{border-color:var(--err)!important}
-button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.step-n{display:flex;align-items:center;gap:0;border-radius:10px;overflow:hidden;background:#fff;color:#121212;width:100%}
-.card .step-n{background:var(--s2);color:#fff}
-.step-n button{width:52px;min-height:50px;border:0;background:transparent;color:inherit;font:800 22px var(--ff);cursor:pointer}
-.step-n input{text-align:center;border:0;background:transparent;color:inherit;font-weight:800;font-size:18px;-moz-appearance:textfield}
-.step-n input::-webkit-inner-spin-button{-webkit-appearance:none}
+html,body{margin:0;height:100%;background:#0d0d0d;color:var(--ink);font:16px/1.45 var(--b);overflow:hidden}
+.stage{position:fixed;inset:0;display:grid;place-items:center;background:var(--bgc,#0d0d0d);transition:background .5s}
+.stage::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.frame{position:relative;width:min(100vw,460px);height:min(100dvh,900px);overflow:hidden;background:var(--c);transition:background .45s ease}
+@media(min-width:500px){.frame{border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.6)}}
+.top{position:absolute;z-index:5;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(var(--c) 70%,transparent);pointer-events:none;transition:background .45s}
+.segs{display:flex;gap:4px}.segs i{flex:1;height:3px;border-radius:3px;background:rgba(17,17,17,.22);overflow:hidden}.segs i b{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+.segs i.done b{width:100%}
+.meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:700}
+.meta .av{width:26px;height:26px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.meta span.u{margin-left:auto;opacity:.7;font-weight:600}
+.pg{position:absolute;inset:0;padding:calc(72px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+ opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .35s,transform .35s,visibility 0s .35s}
+.pg.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s}
+.pg.back{transform:translateX(-30px)}
+@media(prefers-reduced-motion:reduce){.pg,.shape,.spin,.tapnote{transition:none!important;animation:none!important}}
+h1,h2{font-family:var(--h);font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(76px,22vw,104px)}h2{font-size:clamp(52px,14vw,72px)}
+.lede{font-size:18px;font-weight:600;margin-top:16px;max-width:30ch}
+.sm{font-size:14px;font-weight:600;opacity:.75}
+.grow{flex:1}
+.tapnote{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;margin-top:18px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.shape{position:absolute;z-index:0;pointer-events:none}
+.pg>*:not(.shape){position:relative;z-index:1}
+.spinS{animation:rot 24s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:999px;background:var(--ink);color:var(--c);font:700 18px var(--b);cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.lnk{background:none;border:0;font:700 15px var(--b);color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:12px;min-height:44px}
+.acts{display:grid;gap:10px;margin-top:22px}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-weight:700;background:var(--ink);color:var(--c);border-radius:999px;padding:8px 14px;align-self:flex-start}
+.live[hidden]{display:none}.live i{width:8px;height:8px;border-radius:50%;background:var(--c);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.2}}
+.drop{position:relative;margin-top:22px;border:3px dashed #fff;border-radius:22px;padding:26px 18px;text-align:center;cursor:pointer;background:rgba(255,255,255,.1);display:block}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .ico{font-family:var(--h);font-weight:900;font-size:64px;line-height:1}
+.drop b{display:block;font-size:20px;margin-top:6px}
+.steps{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-weight:600}
+.steps li{display:flex;gap:10px;align-items:baseline}.steps li span{font-family:var(--h);font-weight:900;font-size:26px;line-height:1;min-width:20px}
+.reading{display:none;align-items:center;gap:12px;margin-top:16px;font-weight:700}.reading.on{display:flex}
+.reading img{width:40px;height:70px;object-fit:cover;border-radius:6px;border:2px solid #fff}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid rgba(17,17,17,.2);border-top-color:var(--ink);animation:rot .7s linear infinite;flex:none}
+.msg{font-weight:700;margin-top:12px;min-height:1.4em}.msg.err{background:var(--ink);color:#fff;padding:10px 12px;border-radius:12px}
+.fld{margin-top:16px}
+.fld>label,.fld>.lb{display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.fld small{text-transform:none;letter-spacing:0;font-weight:600;opacity:.7}
+input,select{width:100%;font:600 17px var(--b);padding:12px 14px;min-height:52px;border-radius:14px;border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);outline:none}
+input:focus,select:focus{box-shadow:4px 4px 0 var(--ink)}
+.bad{outline:3px solid var(--ink);outline-offset:3px;animation:shake .3s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.age{display:flex;align-items:center;gap:10px}
+.age button{width:56px;height:56px;border-radius:50%;border:2.5px solid var(--ink);background:transparent;font:800 28px var(--b);color:var(--ink);cursor:pointer;flex:none}
+.age input{border:0;background:transparent;text-align:center;font:900 68px/1 var(--h);padding:0;min-height:68px;box-shadow:none!important;-moz-appearance:textfield}
+.age input::-webkit-inner-spin-button{-webkit-appearance:none}
+.age input::placeholder{color:rgba(17,17,17,.3)}
 .signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.signs button,.chips button{border:0;border-radius:10px;background:rgba(255,255,255,.92);color:#121212;font:700 13px var(--ff);min-height:52px;cursor:pointer;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .1s}
-.signs button span{font-size:18px;line-height:1}
-.card .signs button,.card .chips button{background:var(--s2);color:#fff}
-.signs button[aria-pressed=true],.chips button[aria-pressed=true]{background:#121212;color:#fff;box-shadow:inset 0 0 0 2px #fff}
-.card .signs button[aria-pressed=true],.card .chips button[aria-pressed=true]{background:var(--g);color:#000;box-shadow:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:8px 14px;flex-direction:row;border-radius:999px;font-size:14px}
-.ac{position:relative}
-.ac ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#282828;color:#fff;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.6);max-height:300px;overflow:auto}
-.ac li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:48px}
-.ac li[aria-selected=true],.ac li:hover{background:#3e3e3e}
-.ac li img{width:40px;height:40px;border-radius:4px;flex:none}
-.ac li small{display:block;color:var(--mute);font-size:13px}
-.picked{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;font-weight:700}
-.picked img{width:36px;height:36px;border-radius:4px}
-.more{margin-top:18px;border-top:1px solid rgba(255,255,255,.3);padding-top:6px}
-.more summary{cursor:pointer;font-weight:800;padding:10px 0;list-style:none}.more summary::-webkit-details-marker{display:none}
-.more summary::after{content:" +";opacity:.7}.more[open] summary::after{content:" −"}
-.bday{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
-.bday input{max-width:180px;min-height:44px;padding:8px 10px}
-.res-hd{text-align:center;padding:10px 0 6px}
-.res-hd .big{font-size:64px;line-height:1}
-.m{background:var(--s1);border-radius:20px;padding:18px;margin-top:14px;border:1px solid var(--s3)}
-.m.hot{border:0;background:linear-gradient(var(--s1),var(--s1)) padding-box,var(--twin) border-box;border:2px solid transparent}
-.tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--s3);margin-bottom:10px}
-.m.hot .tag{background:var(--g);color:#000}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.facts span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--s2);white-space:nowrap}
-.facts span.ok{background:rgba(30,215,96,.18);color:var(--g);font-weight:700}
-.m p{color:var(--mute);font-size:15px;margin:4px 0}
-.song{display:flex;gap:12px;align-items:center;margin-top:12px;background:var(--s2);border-radius:10px;padding:8px}
-.song img{width:48px;height:48px;border-radius:4px}.song small{color:var(--mute);display:block;font-size:12px}
-.reach{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--g);color:#000;font-weight:800;overflow-wrap:anywhere;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.reach button{border:0;background:#000;color:#fff;border-radius:999px;font:700 13px var(--ff);padding:8px 12px;cursor:pointer;min-height:36px}
-.wait{background:var(--s1);border-radius:20px;padding:20px;margin-top:14px;color:var(--mute)}
-.story{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin-top:26px;background:var(--s1);border-radius:20px;padding:16px}
-.story img{width:110px;aspect-ratio:9/16;border-radius:10px;background:var(--s2);object-fit:cover}
-.story .stack{margin-top:12px;gap:8px}.story .btn{min-height:46px;font-size:15px}
-.faq{margin-top:34px}.faq details{border-top:1px solid var(--s3);padding:14px 0}.faq summary{font-weight:800;cursor:pointer}.faq p{color:var(--mute);margin-top:8px}
-.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:#fff;color:#000;font-weight:800;padding:12px 18px;border-radius:999px;transition:transform .3s;z-index:50;white-space:nowrap}
-.toast{opacity:0;visibility:hidden}.toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
-@media(max-width:420px){.signs{grid-template-columns:repeat(3,minmax(0,1fr))}.guide{grid-template-columns:1fr}.phone{display:none}.hero-art .c{width:140px;height:196px}.hero-art .b{left:calc(4% + 116px)}.hero-art .q{left:calc(4% + 96px)}}
+.signs button,.chips button{border:2.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:14px;font:700 12px var(--b);min-height:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.signs button span{font-size:22px;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;border-radius:999px;padding:0 14px;font-size:14px;flex-direction:row}
+.signs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--c)}
+.ac{position:relative}.pg>.ac:focus-within{z-index:10}
+.ac ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);max-height:260px;overflow:auto}
+.ac li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:48px;font-weight:700}
+.ac li[aria-selected=true],.ac li:hover{background:var(--c)}
+.ac li img{width:40px;height:40px;border-radius:6px;flex:none}.ac li small{display:block;font-weight:500;font-size:13px;opacity:.7}
+details.more{margin-top:16px;border-top:2.5px solid var(--ink)}details.more summary{list-style:none;cursor:pointer;font-weight:700;padding:12px 0}details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"  +"}details.more[open] summary::after{content:"  −"}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bday{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}.bday input{min-height:42px;padding:6px 10px;font-size:15px;max-width:170px}
+.match{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;padding:16px;margin-top:16px;box-shadow:6px 6px 0 var(--ink)}
+.match .tag{display:inline-block;font-family:var(--h);font-weight:900;text-transform:uppercase;font-size:22px;line-height:1;background:var(--c);padding:6px 10px;border-radius:8px}
+.match .big{font-family:var(--h);font-weight:900;text-transform:uppercase;font-size:44px;line-height:.9;margin:12px 0 6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.facts span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;border:2px solid var(--ink)}
+.facts span.ok{background:var(--ink);color:#fff}
+.match p{margin:6px 0;font-size:15px;font-weight:500}
+.song{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:700}.song img{width:46px;height:46px;border-radius:6px}.song small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.reach{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;overflow-wrap:anywhere}
+.reach button{border:0;border-radius:999px;background:var(--c);color:var(--ink);font:700 13px var(--b);padding:8px 12px;cursor:pointer;min-height:36px;flex:none}
+.share{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:20px}
+.share img{width:96px;aspect-ratio:9/16;border-radius:10px;border:2.5px solid var(--ink);object-fit:cover;background:rgba(0,0,0,.1)}
+.share .acts{margin-top:10px;gap:8px}.share .btn{min-height:48px;font-size:16px}
+.faq{margin-top:22px}.faq details{border-top:2px solid var(--ink);padding:10px 0}.faq summary{font-weight:700;cursor:pointer}.faq p{margin:6px 0 0;font-size:14px}
+.legal{font-size:11px;font-weight:600;opacity:.6;margin-top:18px;text-align:center}
+.tap{position:absolute;top:70px;bottom:0;z-index:2;width:28%;left:0;background:transparent;border:0;cursor:w-resize}
+.tap[hidden]{display:none}
+.toast{position:absolute;z-index:30;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,240%);background:var(--ink);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;transition:transform .3s;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:360px){.signs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<div class="app">
- <div class="bar">
-  <div class="mark"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#fff"/><circle cx="19" cy="11" r="10" fill="#1ed760" stroke="#121212" stroke-width="2"/></svg>Audio Twin Finder</div>
-  <span class="unoff">Unofficial · for Spotify Wrapped</span>
+<div class="stage" id="stage">
+<div class="frame" id="frame">
+ <div class="top">
+  <div class="segs" id="segs"></div>
+  <div class="meta"><div class="av"><svg width="18" height="14" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#fff"/><circle cx="19" cy="11" r="9" fill="none" stroke="#fff" stroke-width="3"/></svg></div>audiotwin<span class="u">Unofficial · for Spotify Wrapped</span></div>
  </div>
- <div class="prog" id="prog" hidden><i></i><i></i><i></i><i></i></div>
 
- <!-- 0 · intro -->
- <section class="step on" data-step="0">
-  <p class="eyebrow">For Spotify Wrapped 2026</p>
-  <h1>Find your Audio Twin.</h1>
-  <p class="lead">Wrapped paired you with a stranger who listens just like you. Spotify won't say who. Let's find them.</p>
-  <span class="live" id="live" hidden><i class="pulse"></i><span id="liveN"></span></span>
-  <div class="hero-art" aria-hidden="true">
-   <div class="c a"><small>You</small>Your card</div>
-   <div class="q">?</div>
-   <div class="c b"><small>Your twin</small>Somewhere out there</div>
-  </div>
-  <div class="how">
-   <div><b>1</b><span><strong>Upload your Audio Twin screenshot.</strong> We read it for you.</span></div>
-   <div><b>2</b><span><strong>Add a little about you,</strong> so your twin can recognise you too.</span></div>
-   <div><b>3</b><span><strong>When their card matches yours both ways,</strong> you can say hi.</span></div>
-  </div>
-  <button class="btn" data-go="1">Let's find them</button>
-  <p class="fine">No Spotify login. No account. Takes about a minute.</p>
+ <section class="pg" data-c="var(--pink)" data-tap>
+  <svg class="shape spinS" style="right:-70px;top:84px" width="250" height="250" viewBox="0 0 100 100" aria-hidden="true"><path fill="#111" d="M50 0l7 30 25-18-14 28 32 4-30 10 22 24-30-12 2 32-14-29-14 29 2-32-30 12 22-24L0 44l32-4-14-28 25 18z"/></svg>
+  <div class="grow"></div>
+  <h1 style="font-size:clamp(64px,18.5vw,92px)">Somewhere out there, someone listens like you.</h1>
+  <p class="lede">Wrapped 2026 gave you an Audio Twin.</p>
+  <div class="tapnote">Tap to continue →</div>
  </section>
 
- <!-- 1 · upload -->
- <section class="step" data-step="1">
-  <h2>Show us your twin card</h2>
-  <div class="guide">
-   <div class="phone" aria-hidden="true"><i class="big"></i><i class="m"></i><i class="s"></i><br><i class="m"></i><i></i><i class="s"></i><br><i class="m"></i><i class="s"></i><div class="shot"></div></div>
-   <ol>
-    <li>Open <b>Wrapped</b> in the Spotify app</li>
-    <li>Tap through until <b>"Don't freak out, but you have a twin"</b></li>
-    <li><b>Screenshot</b> every Audio Twin screen, including the gifted song</li>
-   </ol>
-  </div>
-  <div class="up" id="up">
-   <span class="btn" aria-hidden="true">Upload screenshot</span>
-   <input type="file" id="file" accept="image/*" multiple aria-label="Upload Audio Twin screenshots (up to 3)">
-  </div>
-  <div class="reading" id="reading"><div id="rthumbs"></div><div class="spin"></div><div><b>Reading your twin card…</b><br><span style="color:var(--mute);font-size:14px">Usually takes a few seconds</span></div></div>
+ <section class="pg" data-c="var(--acid)" data-tap>
+  <svg class="shape" style="right:-60px;top:84px" width="220" height="220" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#111" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="none" stroke="#111" stroke-width="6"/><circle cx="50" cy="50" r="14" fill="#111"/></svg>
+  <div class="grow"></div>
+  <h2>Spotify won't tell you who.</h2>
+  <h1 style="margin-top:10px">We'll find them.</h1>
+  <span class="live" id="live" hidden><i></i><span id="liveN"></span></span>
+  <p class="lede" style="font-size:16px">No Spotify login. No account. About a minute.</p>
+  <div class="acts"><button class="btn" data-next>Let's go</button></div>
+ </section>
+
+ <section class="pg" data-c="var(--cobalt)" style="color:#fff">
+  <h2>Drop your twin card</h2>
+  <ol class="steps">
+   <li><span>1</span>Open Wrapped in the Spotify app</li>
+   <li><span>2</span>Tap to "Don't freak out, but you have a twin"</li>
+   <li><span>3</span>Screenshot it, plus the gifted song screen</li>
+  </ol>
+  <label class="drop" id="drop">
+   <div class="ico">↑</div><b>Upload screenshot</b><span class="sm">Up to 3. Read on your phone, never uploaded.</span>
+   <input type="file" id="file" accept="image/*" multiple aria-label="Upload Audio Twin screenshots">
+  </label>
+  <div class="reading" id="reading"><div id="rthumb"></div><div class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></div><b>Reading your twin card…</b></div>
   <p class="msg" id="rmsg" role="status"></p>
-  <div class="stack" style="margin-top:8px">
-   <button class="link" data-go="2">No screenshot? Type it in</button>
-  </div>
-  <p class="fine">Screenshots are read right on your phone. They never leave it.</p>
+  <div class="grow"></div>
+  <div class="acts"><button class="lnk" style="color:#fff" data-next>No screenshot? Type it in</button></div>
  </section>
 
- <!-- 2 · twin card -->
- <section class="step" data-step="2">
-  <h2>Is this your twin?</h2>
-  <p class="lead">Check every detail. One wrong field can hide your match.</p>
-  <div class="tcard">
-   <div class="hd">Your Audio Twin</div>
-   <div class="sub">Exactly as Wrapped shows it</div>
-   <div class="f ac"><label for="tw_city">Based in</label><input id="tw_city" placeholder="Start typing a city" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
-   <div class="f"><span class="lbl">Age</span><div class="step-n" data-num="tw_age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="tw_age" type="number" inputmode="numeric" min="10" max="99" placeholder="—" aria-label="Twin's age"><button type="button" data-d="1" aria-label="Older">+</button></div></div>
-   <div class="f"><span class="lbl">Star sign</span><div class="signs" data-pick="tw_sign" role="group" aria-label="Twin's star sign"></div></div>
-   <div class="f"><span class="lbl">Listens most in the</span><div class="chips" data-pick="tw_time" role="group" aria-label="When your twin listens most"></div></div>
-   <div class="f ac"><label for="song">Song they gifted you</label><input id="song" placeholder="Search the song" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
-   <details class="more" id="more"><summary>More details from the card</summary>
-    <div class="row2">
-     <div class="f"><label for="artists">Shared top artists</label><input id="artists" type="number" inputmode="numeric" min="0" max="100" placeholder="e.g. 11"></div>
-     <div class="f"><label for="tw_year">Joined Spotify</label><select id="tw_year"></select></div>
-    </div>
-    <div class="f"><label for="genre">Shared top genre</label><input id="genre" maxlength="60" placeholder="e.g. Desi Pop"></div>
-   </details>
-  </div>
-  <p class="msg" id="msg2" role="status"></p>
-  <div class="stack"><button class="btn" id="next2">Looks right</button><button class="link" data-go="1">Back</button></div>
- </section>
-
- <!-- 3 · you -->
- <section class="step" data-step="3">
-  <h2>Now, about you</h2>
-  <p class="lead">Your twin's Wrapped describes you. These details let their card find yours.</p>
-  <div class="card">
-   <div class="f ac"><label for="me_city">Your city</label><input id="me_city" placeholder="Start typing your city" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
-   <div class="f"><span class="lbl">Your age</span><div class="step-n" data-num="me_age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="me_age" type="number" inputmode="numeric" min="10" max="99" placeholder="—" aria-label="Your age"><button type="button" data-d="1" aria-label="Older">+</button></div></div>
-   <div class="f"><span class="lbl">Your star sign</span><div class="signs" data-pick="me_sign" role="group" aria-label="Your star sign"></div>
-    <div class="bday"><label for="bday">Not sure? Birthday:</label><input id="bday" type="date"></div></div>
-   <div class="f"><span class="lbl">You listen most in the <small>(optional)</small></span><div class="chips" data-pick="me_time" role="group" aria-label="When you listen most"></div></div>
-   <div class="f"><label for="contact">How your twin can reach you <small>(optional)</small></label><input id="contact" maxlength="80" placeholder="Instagram @handle"><p style="color:var(--dim);font-size:13px;margin-top:6px">Only shown to someone whose card and yours match both ways.</p></div>
-  </div>
+ <section class="pg" data-c="var(--tang)">
+  <h2>Your twin</h2>
+  <p class="sm" style="margin-top:6px">Exactly as Wrapped shows it. One wrong detail can hide your match.</p>
+  <div class="fld ac"><label for="tw_city">Based in</label><input id="tw_city" placeholder="Start typing a city" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
+  <div class="fld"><span class="lb">Age</span><div class="age" data-num="tw_age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="tw_age" type="number" inputmode="numeric" min="10" max="99" placeholder="00" aria-label="Twin's age"><button type="button" data-d="1" aria-label="Older">+</button></div></div>
+  <div class="fld"><span class="lb">Star sign</span><div class="signs" data-pick="tw_sign" role="group" aria-label="Twin's star sign"></div></div>
+  <div class="fld"><span class="lb">Listens most</span><div class="chips" data-pick="tw_time" role="group" aria-label="When your twin listens most"></div></div>
+  <div class="fld ac"><label for="song">Song they gifted you</label><input id="song" placeholder="Search the song" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
+  <details class="more" id="more"><summary>More from the card</summary>
+   <div class="row2"><div class="fld" style="margin-top:0"><label for="artists">Shared artists</label><input id="artists" type="number" inputmode="numeric" min="0" max="100" placeholder="e.g. 11"></div>
+   <div class="fld" style="margin-top:0"><label for="tw_year">Joined</label><select id="tw_year"></select></div></div>
+   <div class="fld"><label for="genre">Shared top genre</label><input id="genre" maxlength="60" placeholder="e.g. Desi Pop"></div>
+  </details>
   <p class="msg" id="msg3" role="status"></p>
-  <div class="stack"><button class="btn" id="go">Find my twin</button><button class="link" data-go="2">Back</button></div>
+  <div class="acts"><button class="btn" id="next3">That's my twin</button><button class="lnk" data-prev>Back</button></div>
  </section>
 
- <!-- 4 · results -->
- <section class="step" data-step="4">
-  <div class="res-hd" id="reshd"></div>
+ <section class="pg" data-c="var(--lilac)">
+  <h2>Now you</h2>
+  <p class="sm" style="margin-top:6px">Your twin's Wrapped describes you. This lets their card find yours.</p>
+  <div class="fld ac"><label for="me_city">Your city</label><input id="me_city" placeholder="Start typing your city" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
+  <div class="fld"><span class="lb">Your age</span><div class="age" data-num="me_age"><button type="button" data-d="-1" aria-label="Younger">−</button><input id="me_age" type="number" inputmode="numeric" min="10" max="99" placeholder="00" aria-label="Your age"><button type="button" data-d="1" aria-label="Older">+</button></div></div>
+  <div class="fld"><span class="lb">Your star sign</span><div class="signs" data-pick="me_sign" role="group" aria-label="Your star sign"></div>
+   <div class="bday"><label for="bday">Not sure? Birthday</label><input id="bday" type="date"></div></div>
+  <div class="fld"><span class="lb">You listen most <small>(optional)</small></span><div class="chips" data-pick="me_time" role="group" aria-label="When you listen most"></div></div>
+  <div class="fld"><label for="contact">Where your twin can say hi <small>(optional)</small></label><input id="contact" maxlength="80" placeholder="Instagram @handle"><p class="sm" style="margin-top:6px">Only shown to a two-way match. Nobody can browse it.</p></div>
+  <p class="msg" id="msg4" role="status"></p>
+  <div class="acts"><button class="btn" id="go">Find my twin</button><button class="lnk" data-prev>Back</button></div>
+ </section>
+
+ <section class="pg" id="pgRes" data-c="var(--red)">
+  <div id="reshd"></div>
   <div id="res"></div>
-  <div class="story">
-   <img id="storyImg" alt="Your shareable story image">
-   <div><h3>Help your twin find you</h3><p style="color:var(--mute);font-size:14px;margin-top:4px">Post this to your story. Your twin is probably searching too.</p>
-    <div class="stack"><button class="btn" id="shareImg">Share to story</button><button class="btn alt" id="copyLink">Copy link</button></div></div>
+  <div class="share">
+   <img id="storyImg" alt="Your story image">
+   <div><b style="font-size:17px">Post it. Your twin is looking too.</b>
+    <div class="acts"><button class="btn" id="shareImg">Share to story</button><button class="btn ghost" id="copyLink">Copy link</button></div></div>
   </div>
-  <div class="stack" style="margin-top:18px">
-   <button class="btn alt" id="recheck">Check again</button>
-   <div class="row2"><button class="link" data-go="2">Edit my cards</button><button class="link" id="del">Remove me</button></div>
-  </div>
+  <div class="acts"><button class="btn ghost" id="recheck">Check again</button>
+   <div class="row2"><button class="lnk" data-goto="3">Edit my cards</button><button class="lnk" id="del">Remove me</button></div></div>
   <div class="faq">
-   <details><summary>How sure is a match?</summary><p>"Twin found" means their card describes you and yours describes them, and the shared genre and artist count agree when you both added them. Say hi and compare your gifted songs to be sure.</p></details>
-   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, and your contact if you added one. No account, no email, no Spotify login. Screenshots are read on your own device and never uploaded.</p></details>
-   <details><summary>Who can see my contact?</summary><p>Only someone whose card matches yours both ways. Nobody can browse the list.</p></details>
-   <details><summary>Is this made by Spotify?</summary><p>No. It's an independent fan-made tool for Wrapped. Spotify keeps twins anonymous, so it only works when both of you post here.</p></details>
+   <details><summary>How sure is a match?</summary><p>"It's a match" means their card describes you and yours describes them, and your shared genre and artist count agree if you both added them. Compare your gifted songs when you say hi.</p></details>
+   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, plus your contact if you added one. No account, no email, no Spotify login. Screenshots are read on your device and never uploaded.</p></details>
+   <details><summary>Is this made by Spotify?</summary><p>No. It's an independent fan-made tool. Spotify keeps twins anonymous, so it only works when both of you post here.</p></details>
   </div>
+  <p class="legal">Unofficial fan project. Not affiliated with, endorsed or sponsored by Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
  </section>
 
- <p class="foot">Unofficial fan project. Not affiliated with, endorsed or sponsored by Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
+ <button class="tap" id="tapBack" aria-label="Previous screen" hidden></button>
+ <div class="toast" id="toast" role="status"></div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+</div>
 <script src="/ocr-parse.js"></script>
 <script>
 {
-const SIGNS=[["Aries","♈\uFE0E"],["Taurus","♉\uFE0E"],["Gemini","♊\uFE0E"],["Cancer","♋\uFE0E"],["Leo","♌\uFE0E"],["Virgo","♍\uFE0E"],["Libra","♎\uFE0E"],["Scorpio","♏\uFE0E"],["Sagittarius","♐\uFE0E"],["Capricorn","♑\uFE0E"],["Aquarius","♒\uFE0E"],["Pisces","♓\uFE0E"]];
+const SIGNS=[["Aries","♈︎"],["Taurus","♉︎"],["Gemini","♊︎"],["Cancer","♋︎"],["Leo","♌︎"],["Virgo","♍︎"],["Libra","♎︎"],["Scorpio","♏︎"],["Sagittarius","♐︎"],["Capricorn","♑︎"],["Aquarius","♒︎"],["Pisces","♓︎"]];
 const TIMES=["Early morning","Morning","Afternoon","Early evening","Evening","Night","Late night"];
+const COLORS={"var(--pink)":"#ff3ea5","var(--acid)":"#e4ff3a","var(--cobalt)":"#2340ff","var(--tang)":"#ff6a1a","var(--lilac)":"#c9b6ff","var(--red)":"#ff2d3a"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
+const PG=[...document.querySelectorAll(".pg")];
 const S={tw_city:null,me_city:null,song:null,tw_sign:"",me_sign:"",tw_time:"",me_time:"",id:null,token:null,step:0};
 const cityLabel=c=>[c.name,c.country].filter(Boolean).join(", ");
 const songLabel=s=>s.artist?`${s.title} – ${s.artist}`:s.title;
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)};
+$("segs").innerHTML=PG.map(()=>"<i><b></b></i>").join("");
 
-// ---------- pickers
+function go(n){
+ n=Math.max(0,Math.min(PG.length-1,n));const back=n<S.step;S.step=n;
+ PG.forEach((p,i)=>{p.classList.toggle("on",i===n);p.classList.toggle("back",back&&i!==n)});
+ const c=COLORS[PG[n].dataset.c]||"#111";$("frame").style.setProperty("--c",c);$("stage").style.setProperty("--bgc",c);
+ document.querySelector('meta[name=theme-color]').setAttribute("content",c);
+ [...$("segs").children].forEach((s,i)=>s.classList.toggle("done",i<=n));
+ $("segs").style.setProperty("--ink",n===2?"#fff":"#111");document.querySelector(".top").style.color=n===2?"#fff":"#111";
+ $("tapBack").hidden=!(n>0&&n<2);PG[n].scrollTop=0;save();
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("[data-next]"))return go(S.step+1);
+ if(e.target.closest("[data-prev]"))return go(S.step-1);
+ const g=e.target.closest("[data-goto]");if(g)return go(+g.dataset.goto);
+ const p=e.target.closest(".pg[data-tap]");if(p&&!e.target.closest("button,a,input,label"))go(S.step+1);
+});
+$("tapBack").addEventListener("click",()=>go(S.step-1));
+document.addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;if(e.key==="ArrowRight"&&S.step<2)go(S.step+1);if(e.key==="ArrowLeft"&&S.step>0&&S.step<3)go(S.step-1)});
+
 document.querySelectorAll("[data-pick]").forEach(box=>{
  const key=box.dataset.pick,isSign=key.endsWith("sign");
  box.innerHTML=(isSign?SIGNS:TIMES.map(t=>[t])).map(([v,g])=>`<button type="button" data-v="${esc(v)}" aria-pressed="false">${g?`<span>${g}</span>`:""}${esc(v)}</button>`).join("");
- box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=S[key]===b.dataset.v?"":b.dataset.v;paintPick(key);save()});
+ box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=S[key]===b.dataset.v?"":b.dataset.v;paintPick(key);box.classList.remove("bad");save()});
 });
-function paintPick(key){document.querySelectorAll(`[data-pick="${key}"] button`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[key])))}
-document.querySelectorAll("[data-num]").forEach(w=>w.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=$(w.dataset.num);const v=parseInt(i.value||(w.dataset.num==="me_age"?"25":"25"),10)+ +b.dataset.d;i.value=Math.max(10,Math.min(99,v));i.classList.remove("bad");save()}));
+function paintPick(k){document.querySelectorAll(`[data-pick="${k}"] button`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[k])))}
+document.querySelectorAll("[data-num]").forEach(w=>w.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=$(w.dataset.num);i.value=Math.max(10,Math.min(99,parseInt(i.value||"25",10)+ +b.dataset.d));i.classList.remove("bad");save()}));
 const YEARS=[];for(let y=new Date().getFullYear();y>=2008;y--)YEARS.push(String(y));
 $("tw_year").innerHTML=`<option value="">Not shown</option>`+YEARS.map(y=>`<option>${y}</option>`).join("");
 $("bday").addEventListener("change",e=>{const d=new Date(e.target.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate();
- const cut=[20,19,21,20,21,21,23,23,23,23,22,22],idx=(day>=cut[m-1]?m:m-1+12)%12;const order=[9,10,11,0,1,2,3,4,5,6,7,8];
+ const cut=[20,19,21,20,21,21,23,23,23,23,22,22],idx=(day>=cut[m-1]?m:m-1+12)%12,order=[9,10,11,0,1,2,3,4,5,6,7,8];
  S.me_sign=SIGNS[order[idx]][0];paintPick("me_sign");save();toast(`You're a ${S.me_sign}`)});
 
-// ---------- autocomplete
 function auto(id,type,row,label){
  const inp=$(id),box=document.createElement("ul");box.hidden=true;box.setAttribute("role","listbox");box.id=id+"_l";inp.after(box);inp.setAttribute("aria-controls",box.id);
  let items=[],idx=-1,t=null,seq=0;
  const close=()=>{box.hidden=true;inp.setAttribute("aria-expanded","false");idx=-1};
- const pick=i=>{const it=items[i];if(!it)return;S[id]=it;inp.value=label(it);inp.classList.remove("bad");close();save();if(id==="song")paintSong()};
- const paint=()=>{box.innerHTML=items.map((it,i)=>`<li role="option" id="${id}_o${i}" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join("");box.hidden=!items.length;inp.setAttribute("aria-expanded",String(!!items.length))};
- inp.addEventListener("input",()=>{S[id]=null;if(id==="song")paintSong();clearTimeout(t);const q=inp.value.trim();if(q.length<2){items=[];paint();return}
+ const pick=i=>{const it=items[i];if(!it)return;S[id]=it;inp.value=label(it);inp.classList.remove("bad");close();save()};
+ const paint=()=>{box.innerHTML=items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join("");box.hidden=!items.length;inp.setAttribute("aria-expanded",String(!!items.length))};
+ inp.addEventListener("input",()=>{S[id]=null;clearTimeout(t);const q=inp.value.trim();if(q.length<2){items=[];paint();return}
   t=setTimeout(async()=>{const my=++seq;try{const d=await (await fetch(`/api/search?type=${type}&q=${encodeURIComponent(q)}`)).json();if(my!==seq)return;items=d.results||[];idx=-1;paint()}catch(e){}},200)});
  inp.addEventListener("keydown",e=>{if(box.hidden)return;
-  if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);paint();e.preventDefault()}
-  else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);paint();e.preventDefault()}
+  if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);paint();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);paint();e.preventDefault()}
   else if(e.key==="Enter"){pick(Math.max(0,idx));e.preventDefault()}else if(e.key==="Escape")close()});
  box.addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();pick(+li.dataset.i)}});
  inp.addEventListener("blur",()=>setTimeout(close,150));
@@ -298,38 +271,26 @@ function auto(id,type,row,label){
 const cityRow=c=>`<span>${esc(c.name)}<small>${esc([c.region,c.country].filter(Boolean).join(", "))}</small></span>`;
 auto("tw_city","city",cityRow,cityLabel);auto("me_city","city",cityRow,cityLabel);
 auto("song","song",s=>`${s.art?`<img src="${esc(s.art)}" alt="">`:""}<span>${esc(s.title)}<small>${esc(s.artist)}</small></span>`,songLabel);
-function paintSong(){}
 
-// ---------- state
 const val=id=>$(id).value.trim();
 function gather(){return{
  twin:{city:S.tw_city,age:val("tw_age"),sign:S.tw_sign,time:S.tw_time,year:val("tw_year")},
  me:{city:S.me_city,age:val("me_age"),sign:S.me_sign,time:S.me_time},
  genre:val("genre"),artists:val("artists"),song:S.song||(val("song")?{title:val("song"),artist:""}:null),contact:val("contact")}}
-const LS="fmat3";
+const LS="fmat4";
 function save(){try{localStorage.setItem(LS,JSON.stringify({...gather(),id:S.id,token:S.token,step:S.step}))}catch(e){}}
 function restore(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(!s)return null;
  S.id=s.id||null;S.token=s.token||null;const tw=s.twin||{},me=s.me||{};
  if(tw.city){S.tw_city=tw.city;$("tw_city").value=cityLabel(tw.city)}if(me.city){S.me_city=me.city;$("me_city").value=cityLabel(me.city)}
  if(tw.age)$("tw_age").value=tw.age;if(me.age)$("me_age").value=me.age;if(tw.year)$("tw_year").value=tw.year;
  S.tw_sign=tw.sign||"";S.me_sign=me.sign||"";S.tw_time=tw.time||"";S.me_time=me.time||"";["tw_sign","me_sign","tw_time","me_time"].forEach(paintPick);
- if(s.genre)$("genre").value=s.genre;if(s.artists!=null)$("artists").value=s.artists;if(s.contact)$("contact").value=s.contact;
+ if(s.genre)$("genre").value=s.genre;if(s.artists!=null&&s.artists!=="")$("artists").value=s.artists;if(s.contact)$("contact").value=s.contact;
  if(s.song){S.song=s.song;$("song").value=songLabel(s.song)}if(s.genre||s.artists||tw.year)$("more").open=true;return s}catch(e){return null}}
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",save));
 
-// ---------- navigation
-function go(n){S.step=n;document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",+s.dataset.step===n));
- $("prog").hidden=n===0;[...$("prog").children].forEach((b,i)=>b.classList.toggle("on",i<n));
- window.scrollTo({top:0,behavior:"smooth"});save()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(+b.dataset.go)}});
-
-// ---------- screenshot reading
-async function toJpeg(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
- const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85)}
-const msg=(id,t,kind)=>{const e=$(id);e.textContent=t;e.className="msg"+(kind?" "+kind:"")};
+const msg=(id,t,err)=>{const e=$(id);e.textContent=t;e.className="msg"+(err?" err":"")};
 let tessP=null;
 const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error("Couldn't load the reader. Check your connection."))};document.head.appendChild(sc)}));
-// grayscale + make text dark on light + stretch contrast: what the OCR reads best
 async function prep(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1400/bmp.width);
  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext("2d");x.drawImage(bmp,0,0,c.width,c.height);
  const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0,lo=255,hi=0;
@@ -339,17 +300,17 @@ async function prep(file){const bmp=await createImageBitmap(file);const k=Math.m
  x.putImageData(im,0,0);return c}
 async function readShots(files){
  files=[...files].filter(f=>f.type.startsWith("image/")).slice(0,3);if(!files.length)return;
- msg("rmsg","");$("reading").classList.add("on");const label=$("reading").querySelector("b");label.textContent="Reading your twin card…";
+ msg("rmsg","");const rd=$("reading"),label=rd.querySelector("b");rd.classList.add("on");label.textContent="Reading your twin card…";
  let worker=null;
  try{
-  $("rthumbs").innerHTML=`<img src="${URL.createObjectURL(files[0])}" alt="">`;
+  $("rthumb").innerHTML=`<img src="${URL.createObjectURL(files[0])}" alt="">`;
   const T=await loadTess();
   worker=await T.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")label.textContent=`Reading your twin card… ${Math.round(m.progress*100)}%`}});
   let text="";for(const f of files){const {data}=await worker.recognize(await prep(f));text+="\n"+data.text}
   const o=parseTwin(text);
-  if(!o.found)throw new Error("We couldn't spot an Audio Twin on that screenshot. Try the screen that says \"you have a twin\".");
+  if(!o.found)throw new Error("Couldn't spot your twin on that one. Try the screen that says \"you have a twin\", or type it in.");
   const miss=[];
-  if(o.city){$("tw_city").value=o.city;try{const r=await (await fetch(`/api/search?type=city&q=${encodeURIComponent(o.city)}`)).json();const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if(o.city){$("tw_city").value=o.city;try{const r=await (await fetch(`/api/search?type=city&q=${encodeURIComponent(o.city)}`)).json();const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
    const best=(r.results||[]).find(c=>!o.country||n(c.country).includes(n(o.country))||n(o.country).includes(n(c.country)))||(o.country?null:r.results?.[0]);
    if(best){S.tw_city=best;$("tw_city").value=cityLabel(best)}else miss.push("city")}catch(e){miss.push("city")}}else miss.push("city");
   if(o.age)$("tw_age").value=o.age;else miss.push("age");
@@ -358,88 +319,76 @@ async function readShots(files){
   if(o.year)$("tw_year").value=String(o.year);if(o.genre)$("genre").value=o.genre;if(o.artists!=null)$("artists").value=o.artists;
   if(o.genre||o.artists!=null||o.year)$("more").open=true;
   if(o.song_title){$("song").value=[o.song_title,o.song_artist].filter(Boolean).join(" – ");try{const r=await (await fetch(`/api/search?type=song&q=${encodeURIComponent(o.song_title+" "+(o.song_artist||""))}`)).json();if(r.results?.[0]){S.song=r.results[0];$("song").value=songLabel(S.song)}}catch(e){}}
-  save();go(2);
-  msg("msg2",miss.length?`We got most of it. Please add the ${miss.join(", ")}.`:"We filled it in for you. Just double-check it.",miss.length?"err":"ok");
- }catch(e){msg("rmsg",e.message+" You can also type it in.","err")}
- finally{$("reading").classList.remove("on");$("file").value="";if(worker)worker.terminate()}
+  save();go(3);
+  msg("msg3",miss.length?`Got most of it. Please add the ${miss.join(", ")}.`:"Filled in for you. Just double-check it.",!!miss.length);
+ }catch(e){msg("rmsg",e.message,true)}
+ finally{rd.classList.remove("on");$("file").value="";if(worker)worker.terminate()}
 }
 $("file").addEventListener("change",e=>readShots(e.target.files));
-const up=$("up");["dragenter","dragover"].forEach(n=>up.addEventListener(n,()=>up.classList.add("over")));["dragleave","drop"].forEach(n=>up.addEventListener(n,()=>up.classList.remove("over")));
-document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&S.step<=2){go(1);readShots(f)}});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&S.step<=3){go(2);readShots(f)}});
 
-// ---------- validation
 function need(list,msgId){document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
- const bad=list.filter(([id,ok])=>!ok);bad.forEach(([id])=>{const el=$(id)||document.querySelector(`[data-pick="${id}"]`);el&&el.classList.add("bad")});
- if(bad.length){const names=bad.map(b=>b[2]).join(", ");msg(msgId,`Missing: ${names}.`,"err");const f=$(bad[0][0])||document.querySelector(`[data-pick="${bad[0][0]}"]`);f&&f.scrollIntoView({behavior:"smooth",block:"center"});return false}
+ const bad=list.filter(([,ok])=>!ok);
+ bad.forEach(([id])=>{const el=$(id)||document.querySelector(`[data-pick="${id}"]`);el&&el.classList.add("bad")});
+ if(bad.length){msg(msgId,`Missing: ${bad.map(b=>b[2]).join(", ")}.`,true);const f=$(bad[0][0])||document.querySelector(`[data-pick="${bad[0][0]}"]`);f&&f.scrollIntoView({behavior:"smooth",block:"center"});return false}
  msg(msgId,"");return true}
-$("next2").addEventListener("click",()=>{if(need([["tw_city",!!S.tw_city,val("tw_city")?"pick the city from the list":"city"],["tw_age",!!val("tw_age"),"age"],["tw_sign",!!S.tw_sign,"star sign"],["tw_time",!!S.tw_time,"listening time"]],"msg2"))go(3)});
+$("next3").addEventListener("click",()=>{if(need([["tw_city",!!S.tw_city,val("tw_city")?"pick the city from the list":"city"],["tw_age",!!val("tw_age"),"age"],["tw_sign",!!S.tw_sign,"star sign"],["tw_time",!!S.tw_time,"listening time"]],"msg3"))go(4)});
 
-// ---------- matching
-const LAB={city:"City",age:"Age",sign:"Sign",time:"Listens",year:"Joined"};
-const TAG={3:"Twin found",2:"Very likely your twin",1:"Looks like your twin"};
-const WHY={3:"Their card describes you, and yours describes them.",2:"Both cards point at each other, with one small difference.",1:"They fit your twin's card, but their twin card doesn't describe you. Could be a coincidence."};
+const LAB={city:"",age:"",sign:"",time:"Listens: ",year:"Joined "};
 function render(d){
  const top=d.matches[0]?.level||0;
- $("reshd").innerHTML=top>=2?`<div class="big"><svg width="96" height="64" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#fff"/><circle cx="19" cy="11" r="10" fill="#1ed760" stroke="#121212" stroke-width="2"/></svg></div><h2 style="margin-top:12px">We found your twin!</h2>`:top===1?`<div class="big">👀</div><h2 style="margin-top:12px">Someone looks close</h2>`:`<div class="big">📡</div><h2 style="margin-top:12px">You're on the board</h2><p class="lead">Your twin hasn't posted yet. ${d.inCity?`${d.inCity} ${d.inCity===1?"person":"people"} from their city ${d.inCity===1?"is":"are"} already here.`:"Be the first from your twin's city."} We'll check again every time you come back.</p>`;
+ const head=top>=2?["It's a match.","Their card describes you, and yours describes them."]:top===1?["Someone looks close.","They fit your twin's card. Check the details."]:["You're on the board.",d.inCity?`${d.inCity} ${d.inCity===1?"person":"people"} from your twin's city ${d.inCity===1?"is":"are"} here already. Yours hasn't posted yet.`:"Nobody from your twin's city yet. Post your story so they find this."];
+ $("reshd").innerHTML=`<h1 style="font-size:clamp(68px,19vw,92px)">${esc(head[0])}</h1><p class="lede" style="font-size:16px">${esc(head[1])}</p>`;
  $("res").innerHTML=d.matches.map(m=>{
-  const p=m.me,facts=["city","age","sign","time","year"].filter(k=>p[k]).map(k=>`<span class="${m.fwd.includes(k)?"ok":""}">${esc(LAB[k])}: ${esc(k==="city"?cityLabel(p.city):p[k])}</span>`).join("");
-  const shared=m.genre||m.artists!=null?`<p>Their card: ${esc([m.genre,m.artists!=null&&m.artists+" shared artists"].filter(Boolean).join(" · "))}${m.shared===true?" ✓":""}</p>`:"";
+  const p=m.me,facts=["city","age","sign","time","year"].filter(k=>p[k]).map(k=>`<span class="${m.fwd.includes(k)?"ok":""}">${esc(LAB[k])}${esc(k==="city"?cityLabel(p.city):k==="age"?p.age+" y/o":p[k])}</span>`).join("");
+  const shared=m.genre||m.artists!=null?`<p>Their card: ${esc([m.genre,m.artists!=null&&m.artists+" shared artists"].filter(Boolean).join(" · "))}${m.shared===true?" ✓ same as yours":""}</p>`:"";
   const song=m.song?`<div class="song">${m.song.art?`<img src="${esc(m.song.art)}" alt="">`:""}<span><small>Their twin gifted them</small>${esc(songLabel(m.song))}</span></div>`:"";
-  const reach=m.level>1?(m.contact?`<div class="reach"><span>Say hi: ${esc(m.contact)}</span><button type="button" data-copy="${esc(m.contact)}">Copy</button></div>`:`<p>They didn't leave a contact. Check back soon.</p>`):"";
-  return `<article class="m ${m.level>1?"hot":""}"><span class="tag">${esc(TAG[m.level])}</span><div class="facts">${facts}</div><p>${esc(WHY[m.level])}</p>${shared}${song}${reach}</article>`;
+  const reach=m.level>1?(m.contact?`<div class="reach"><span>Say hi: ${esc(m.contact)}</span><button type="button" data-copy="${esc(m.contact)}">Copy</button></div>`:`<p><b>No contact left yet.</b> Check back soon.</p>`):"";
+  const tag=m.level===3?"Twin found":m.level===2?"Very likely":"Maybe";
+  return `<article class="match"><span class="tag">${tag}</span><div class="big">${esc(p.city?.name||"")}</div><div class="facts">${facts}</div>${shared}${song}${reach}</article>`;
  }).join("");
  drawStory();
 }
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
 async function call(body){const r=await fetch("/api/twin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}
 async function find(btn){
- const g=gather();btn.disabled=true;const old=btn.textContent;btn.textContent="Searching…";
- try{const d=await call({...g,id:S.id,token:S.token});S.id=d.id;S.token=d.token;save();render(d);go(4);loadCount();return true}
- catch(e){msg(S.step===4?"msg3":"msg3",e.message,"err");if(S.step===4)toast(e.message);return false}
+ btn.disabled=true;const old=btn.textContent;btn.textContent="Searching…";
+ try{const d=await call({...gather(),id:S.id,token:S.token});S.id=d.id;S.token=d.token;render(d);go(5);loadCount()}
+ catch(e){if(S.step===5)toast(e.message);else msg("msg4",e.message,true)}
  finally{btn.disabled=false;btn.textContent=old}
 }
-$("go").addEventListener("click",()=>{if(need([["me_city",!!S.me_city,val("me_city")?"pick your city from the list":"your city"],["me_age",!!val("me_age"),"your age"],["me_sign",!!S.me_sign,"your star sign"]],"msg3"))find($("go"))});
+$("go").addEventListener("click",()=>{if(need([["me_city",!!S.me_city,val("me_city")?"pick your city from the list":"your city"],["me_age",!!val("me_age"),"your age"],["me_sign",!!S.me_sign,"your star sign"]],"msg4"))find($("go"))});
 $("recheck").addEventListener("click",()=>find($("recheck")));
-$("del").addEventListener("click",async()=>{if(!S.id)return go(0);try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}
+$("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}
  S.id=S.token=null;save();toast("Removed. Nothing of yours is left.");go(0);loadCount()});
 
-// ---------- story image
-const URLTXT=location.host||"find-my-audio-twin-brown.vercel.app";
-function wrapText(x,t,maxW){const w=t.split(" ");let line="",out=[];for(const word of w){const tst=line?line+" "+word:word;if(x.measureText(tst).width>maxW&&line){out.push(line);line=word}else line=tst}out.push(line);return out}
+function lines(x,t,w){const out=[];let l="";for(const word of t.split(" ")){const s=l?l+" "+word:word;if(x.measureText(s).width>w&&l){out.push(l);l=word}else l=s}out.push(l);return out}
 async function drawStory(){
- try{await document.fonts.load("900 80px Figtree");await document.fonts.load("700 40px Figtree")}catch(e){}
- const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
- x.fillStyle="#121212";x.fillRect(0,0,1080,1920);
- let g=x.createRadialGradient(900,200,0,900,200,900);g.addColorStop(0,"rgba(124,92,255,.55)");g.addColorStop(1,"rgba(124,92,255,0)");x.fillStyle=g;x.fillRect(0,0,1080,1920);
- g=x.createRadialGradient(100,1700,0,100,1700,800);g.addColorStop(0,"rgba(30,215,96,.35)");g.addColorStop(1,"rgba(30,215,96,0)");x.fillStyle=g;x.fillRect(0,0,1080,1920);
- x.fillStyle="#1ed760";x.font="800 40px Figtree, sans-serif";x.fillText("WRAPPED 2026 · AUDIO TWIN",90,250);
- x.fillStyle="#fff";x.font="900 118px Figtree, sans-serif";["Looking for","my twin 👀"].forEach((l,i)=>x.fillText(l,86,400+i*128));
- const t=gather().twin;
- const cx=90,cy=720,cw=900,ch=640;g=x.createLinearGradient(cx,cy,cx+cw,cy+ch);g.addColorStop(0,"#ff4ecd");g.addColorStop(.52,"#7c5cff");g.addColorStop(1,"#1ed760");
- x.fillStyle=g;x.beginPath();x.roundRect(cx,cy,cw,ch,48);x.fill();
- x.fillStyle="#fff";x.font="700 40px Figtree, sans-serif";x.fillText("Based in",cx+60,cy+110);
- x.font="900 84px Figtree, sans-serif";const city=t.city?t.city.name:"Somewhere";wrapText(x,city,cw-120).slice(0,2).forEach((l,i)=>x.fillText(l,cx+60,cy+205+i*90));
- x.font="700 48px Figtree, sans-serif";const lines=[t.age&&`${t.age} years old`,t.sign&&`${(SIGNS.find(s=>s[0]===t.sign)||["",""])[1]} ${t.sign}`,t.time&&`Listens in the ${t.time.toLowerCase()}`].filter(Boolean);
- lines.forEach((l,i)=>x.fillText(l,cx+60,cy+360+i*70));
- if(S.song){x.font="600 36px Figtree, sans-serif";x.globalAlpha=.9;x.fillText(("🎁 "+songLabel(S.song)).slice(0,40),cx+60,cy+ch-60);x.globalAlpha=1}
- x.fillStyle="#fff";x.font="900 72px Figtree, sans-serif";x.fillText("Is it you?",90,1520);
- x.fillStyle="#b3b3b3";x.font="600 40px Figtree, sans-serif";x.fillText("Find your Audio Twin at",90,1600);
- x.fillStyle="#1ed760";x.font="800 44px Figtree, sans-serif";x.fillText(URLTXT,90,1660);
+ try{await Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'),document.fonts.load('700 40px "Instrument Sans"')])}catch(e){}
+ const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d"),H='"Big Shoulders Display", Impact, sans-serif',B='"Instrument Sans", sans-serif';
+ x.fillStyle="#ff3ea5";x.fillRect(0,0,1080,1920);
+ x.save();x.translate(900,1300);x.fillStyle="#111";x.beginPath();for(let i=0;i<32;i++){const a=i*Math.PI/16,r=i%2?95:210;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.restore();
+ x.fillStyle="#111";x.font=`700 40px ${B}`;x.fillText("WRAPPED 2026 · AUDIO TWIN",80,170);
+ x.font=`900 210px ${H}`;["LOOKING","FOR MY","TWIN."].forEach((l,i)=>x.fillText(l,72,430+i*190));
+ const t=gather().twin;let y=1010;
+ x.fillRect(80,y,920,6);y+=80;
+ const rows=[["BASED IN",t.city?t.city.name.toUpperCase():"SOMEWHERE"],["AGE",t.age||"?"],["SIGN",(t.sign||"?").toUpperCase()],["LISTENS",(t.time||"?").toUpperCase()]];
+ for(const [k,v] of rows){x.font=`700 34px ${B}`;x.fillText(k,80,y);x.font=`900 104px ${H}`;x.fillText(lines(x,String(v),900)[0],80,y+100);y+=160}
+ x.fillRect(0,1700,1080,220);x.fillStyle="#ff3ea5";x.font=`900 92px ${H}`;x.fillText("IS IT YOU?",80,1800);
+ x.font=`700 38px ${B}`;x.fillStyle="#fff";x.fillText(location.host||"find-my-audio-twin-brown.vercel.app",80,1862);
  $("storyImg").src=c.toDataURL("image/png");c.toBlob(b=>{S.blob=b},"image/png");
 }
 $("shareImg").addEventListener("click",async()=>{
- const text=`Looking for my Audio Twin 👀 Find yours: ${location.origin}`;
+ const text=`Looking for my Audio Twin 👀 ${location.origin}`;
  try{if(S.blob&&navigator.canShare){const f=new File([S.blob],"audio-twin.png",{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}}catch(e){if(e.name==="AbortError")return}
- const a=document.createElement("a");a.href=$("storyImg").src;a.download="audio-twin.png";document.body.appendChild(a);a.click();a.remove();toast("Image saved. Add it to your story.")});
+ const a=document.createElement("a");a.href=$("storyImg").src;a.download="audio-twin.png";document.body.appendChild(a);a.click();a.remove();toast("Saved. Add it to your story.")});
 $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.origin);toast("Link copied")}catch(e){toast(location.origin)}});
-
 async function loadCount(){try{const d=await (await fetch("/api/twin")).json();if(d.count>0){$("liveN").textContent=`${d.count.toLocaleString()} ${d.count===1?"person is":"people are"} searching`;$("live").hidden=false}}catch(e){}}
 
-// ---------- start
 const saved=restore();loadCount();
-if(saved&&S.id){go(4);$("reshd").innerHTML=`<div class="spin" style="margin:30px auto"></div>`;find($("recheck"))}
-else if(saved&&saved.step>0&&saved.step<4)go(saved.step);
+if(saved&&S.id){go(5);$("reshd").innerHTML=`<div class="spin" style="margin:40px auto"></div>`;find($("recheck"))}
+else go(saved&&saved.step>0&&saved.step<5?saved.step:0);
 }
 </script>
 </body>
