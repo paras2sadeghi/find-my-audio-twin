@@ -186,7 +186,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="stack" style="margin-top:8px">
    <button class="link" data-go="2">No screenshot? Type it in</button>
   </div>
-  <p class="fine">Screenshots are read once and never stored. Up to 3 at a time.</p>
+  <p class="fine">Screenshots are read right on your phone. They never leave it.</p>
  </section>
 
  <!-- 2 · twin card -->
@@ -244,7 +244,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </div>
   <div class="faq">
    <details><summary>How sure is a match?</summary><p>"Twin found" means their card describes you and yours describes them, and the shared genre and artist count agree when you both added them. Say hi and compare your gifted songs to be sure.</p></details>
-   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, and your contact if you added one. No account, no email, no Spotify login. Screenshots are read once and thrown away.</p></details>
+   <details><summary>What do you keep?</summary><p>Only what you typed on the two cards, and your contact if you added one. No account, no email, no Spotify login. Screenshots are read on your own device and never uploaded.</p></details>
    <details><summary>Who can see my contact?</summary><p>Only someone whose card matches yours both ways. Nobody can browse the list.</p></details>
    <details><summary>Is this made by Spotify?</summary><p>No. It's an independent fan-made tool for Wrapped. Spotify keeps twins anonymous, so it only works when both of you post here.</p></details>
   </div>
@@ -253,7 +253,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <p class="foot">Unofficial fan project. Not affiliated with, endorsed or sponsored by Spotify. Spotify and Wrapped are trademarks of Spotify AB.</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
-
+<script src="/ocr-parse.js"></script>
 <script>
 {
 const SIGNS=[["Aries","♈\uFE0E"],["Taurus","♉\uFE0E"],["Gemini","♊\uFE0E"],["Cancer","♋\uFE0E"],["Leo","♌\uFE0E"],["Virgo","♍\uFE0E"],["Libra","♎\uFE0E"],["Scorpio","♏\uFE0E"],["Sagittarius","♐\uFE0E"],["Capricorn","♑\uFE0E"],["Aquarius","♒\uFE0E"],["Pisces","♓\uFE0E"]];
@@ -327,28 +327,41 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 async function toJpeg(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85)}
 const msg=(id,t,kind)=>{const e=$(id);e.textContent=t;e.className="msg"+(kind?" "+kind:"")};
+let tessP=null;
+const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error("Couldn't load the reader. Check your connection."))};document.head.appendChild(sc)}));
+// grayscale + make text dark on light + stretch contrast: what the OCR reads best
+async function prep(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1400/bmp.width);
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext("2d");x.drawImage(bmp,0,0,c.width,c.height);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0,lo=255,hi=0;
+ for(let i=0;i<d.length;i+=4){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=v;sum+=v;if(v<lo)lo=v;if(v>hi)hi=v}
+ const inv=sum/(d.length/4)<140,span=Math.max(1,hi-lo);
+ for(let i=0;i<d.length;i+=4){let v=(d[i]-lo)*255/span;if(inv)v=255-v;d[i]=d[i+1]=d[i+2]=v}
+ x.putImageData(im,0,0);return c}
 async function readShots(files){
  files=[...files].filter(f=>f.type.startsWith("image/")).slice(0,3);if(!files.length)return;
- msg("rmsg","");$("reading").classList.add("on");
+ msg("rmsg","");$("reading").classList.add("on");const label=$("reading").querySelector("b");label.textContent="Reading your twin card…";
+ let worker=null;
  try{
-  const images=await Promise.all(files.map(toJpeg));
-  $("rthumbs").innerHTML=`<img src="${images[0]}" alt="">`;
-  const r=await fetch("/api/read",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({images})});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||"We couldn't read that one.");
-  if(!d.found)throw new Error("We couldn't spot an Audio Twin on that screenshot. Try the screen that says \"you have a twin\".");
-  const t=d.twin,miss=[];
-  if(t.city){S.tw_city=t.city;$("tw_city").value=cityLabel(t.city)}else{if(t.cityText)$("tw_city").value=t.cityText;miss.push("city")}
-  if(t.age)$("tw_age").value=t.age;else miss.push("age");
-  if(t.sign){S.tw_sign=t.sign;paintPick("tw_sign")}else miss.push("star sign");
-  if(t.time){S.tw_time=t.time;paintPick("tw_time")}else miss.push("listening time");
-  if(t.year)$("tw_year").value=String(t.year);if(d.genre)$("genre").value=d.genre;if(d.artists!=null)$("artists").value=d.artists;
-  if(d.genre||d.artists!=null||t.year)$("more").open=true;
-  if(d.song){S.song=d.song;$("song").value=songLabel(d.song)}
+  $("rthumbs").innerHTML=`<img src="${URL.createObjectURL(files[0])}" alt="">`;
+  const T=await loadTess();
+  worker=await T.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")label.textContent=`Reading your twin card… ${Math.round(m.progress*100)}%`}});
+  let text="";for(const f of files){const {data}=await worker.recognize(await prep(f));text+="\n"+data.text}
+  const o=parseTwin(text);
+  if(!o.found)throw new Error("We couldn't spot an Audio Twin on that screenshot. Try the screen that says \"you have a twin\".");
+  const miss=[];
+  if(o.city){$("tw_city").value=o.city;try{const r=await (await fetch(`/api/search?type=city&q=${encodeURIComponent(o.city)}`)).json();const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+   const best=(r.results||[]).find(c=>!o.country||n(c.country).includes(n(o.country))||n(o.country).includes(n(c.country)))||(o.country?null:r.results?.[0]);
+   if(best){S.tw_city=best;$("tw_city").value=cityLabel(best)}else miss.push("city")}catch(e){miss.push("city")}}else miss.push("city");
+  if(o.age)$("tw_age").value=o.age;else miss.push("age");
+  if(o.sign){S.tw_sign=o.sign;paintPick("tw_sign")}else miss.push("star sign");
+  if(o.time){S.tw_time=o.time;paintPick("tw_time")}else miss.push("listening time");
+  if(o.year)$("tw_year").value=String(o.year);if(o.genre)$("genre").value=o.genre;if(o.artists!=null)$("artists").value=o.artists;
+  if(o.genre||o.artists!=null||o.year)$("more").open=true;
+  if(o.song_title){$("song").value=[o.song_title,o.song_artist].filter(Boolean).join(" – ");try{const r=await (await fetch(`/api/search?type=song&q=${encodeURIComponent(o.song_title+" "+(o.song_artist||""))}`)).json();if(r.results?.[0]){S.song=r.results[0];$("song").value=songLabel(S.song)}}catch(e){}}
   save();go(2);
   msg("msg2",miss.length?`We got most of it. Please add the ${miss.join(", ")}.`:"We filled it in for you. Just double-check it.",miss.length?"err":"ok");
  }catch(e){msg("rmsg",e.message+" You can also type it in.","err")}
- finally{$("reading").classList.remove("on");$("file").value=""}
+ finally{$("reading").classList.remove("on");$("file").value="";if(worker)worker.terminate()}
 }
 $("file").addEventListener("change",e=>readShots(e.target.files));
 const up=$("up");["dragenter","dragover"].forEach(n=>up.addEventListener(n,()=>up.classList.add("over")));["dragleave","drop"].forEach(n=>up.addEventListener(n,()=>up.classList.remove("over")));
