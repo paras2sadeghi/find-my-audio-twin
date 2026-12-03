@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 va
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.07);display:grid;place-items:center;cursor:pointer}
 .ib[disabled]{visibility:hidden}
 .word{justify-self:center;font:700 13px var(--b);letter-spacing:.02em;color:#fff}
-.info{justify-self:end;background:none!important;opacity:.45}.spi{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+.info{justify-self:end;background:none!important;opacity:.45}.spi{width:40px;height:20px;vertical-align:-4px;margin-right:8px}.introLogo{width:150px;height:75px;margin:0 auto 18px;display:block;filter:drop-shadow(0 0 18px rgba(205,245,100,.35))}
 .bigage{width:100%;background:none;border:0;outline:none;text-align:center;font:800 128px/1 var(--h,Archivo);font-stretch:125%;color:var(--lime);caret-color:var(--lime);padding:20px 0 6px;color-scheme:dark}.bigage:focus,.bigage:focus-visible{outline:none!important;box-shadow:none!important}.bigage{border-bottom:3px solid rgba(205,245,100,.35)!important;max-width:220px;display:block;margin:10px auto 14px}.bigage:focus{border-bottom-color:var(--lime)!important}.bigage::placeholder{color:rgba(205,245,100,.22)}
 .agehint{text-align:center;color:var(--mute);font-size:14px;margin:0}
 .agego{margin:26px auto 0;display:block;min-width:180px}.agego[disabled]{opacity:.3}
@@ -165,7 +165,7 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
  <div class="top">
   <div class="bar">
    <button class="ib" id="back" aria-label="Back" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-   <span class="word"><img class="spi" src="/spotify-icon.png" alt="" onerror="this.remove()">Audio Twin Finder</span>
+   <span class="word"><img class="spi" src="/logo.png" alt="">Audio Twin Finder</span>
    <button class="ib info" id="infoB" aria-label="About this site"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
   </div>
   <div class="prog" id="prog"><b id="progB"></b></div>
@@ -173,7 +173,8 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
 
  <!-- intro -->
  <section class="pg" data-id="intro" data-globe="low">
-  <div style="height:12vh;flex:none"></div>
+  <div style="height:8vh;flex:none"></div>
+  <img class="introLogo rv" src="/logo.png" alt="Audio Twins logo">
   <h1 class="H H1 rv">Don't freak out, but you have a twin</h1>
   <p class="sub rv">Sonically speaking. Wrapped paired you with someone who listens just like you.</p>
   <p class="k rv" style="margin-top:26px">Let's find them.</p>
@@ -448,7 +449,8 @@ async function makeStory(){
  const city=cityLabel(c0)||"Somewhere";let fs=76;x.font=`800 ${fs}px Archivo, sans-serif`;while(x.measureText(city).width>940&&fs>44){fs-=4;x.font=`800 ${fs}px Archivo, sans-serif`}x.fillText(city,540,450);
  [["Age",S.tw_age||"?"],["Star sign",S.tw_sign||"?"],["Usually listens",S.tw_time||"?"],["Joined Spotify",S.tw_year||"—"]].forEach(([k,v],i)=>{const cx=i%2?760:320,cy=620+Math.floor(i/2)*220;wide(0);x.fillStyle="#fff";x.font='400 42px "Instrument Sans", sans-serif';x.fillText(k,cx,cy);wide(1);x.fillStyle="#cdf564";x.font="800 52px Archivo, sans-serif";x.fillText(String(v),cx,cy+74)});
  wide(0);x.fillStyle="#fff";x.beginPath();x.roundRect(290,1700,500,110,55);x.fill();x.fillStyle="#121212";x.font='700 42px "Instrument Sans", sans-serif';x.fillText("Is it you?",540,1770);
- x.fillStyle="rgba(255,255,255,.7)";x.font='500 32px "Instrument Sans", sans-serif';x.fillText(SITE,540,1868);
+ await new Promise(res=>{const lg=new Image();lg.onload=()=>{x.drawImage(lg,540-185-70,1838,70,35);res()};lg.onerror=res;lg.src="/logo.png"});
+ x.fillStyle="rgba(255,255,255,.7)";x.font='500 32px "Instrument Sans", sans-serif';x.fillText(SITE,540+30,1868);
  storyURL=c.toDataURL("image/png");c.toBlob(b=>storyBlob=b,"image/png")}
 async function shareStory(){if(!storyURL)await makeStory();$("shrImg").src=storyURL;$("shr").classList.add("on")}
 const closeShr=()=>$("shr").classList.remove("on");
