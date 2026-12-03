@@ -11,7 +11,8 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23cdf564'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Audio Twins"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" href="/icon-192.png"><link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23cdf564'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +136,11 @@ div.st{cursor:default}
 .gift img,.gift i{width:46px;height:46px;border-radius:4px;flex:none;background:rgba(255,255,255,.08);display:block}
 .gift small{display:block;color:var(--mute);font-size:12px}.gift b{font-weight:600;font-size:15px}
 .hint{font-size:13px;color:rgba(255,255,255,.42);margin-top:22px}
+.plat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}.plat button{font:600 14px var(--b);color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 14px;cursor:pointer}.plat button.on{background:var(--lime);color:#121212;border-color:var(--lime)}
+.hwrap{position:relative;display:block}.hwrap span{position:absolute;left:22px;top:50%;transform:translateY(-50%);color:var(--mute);font:500 18px var(--b);pointer-events:none}.hwrap .search{padding-left:42px}
+.notif{margin:22px auto 0;display:flex;align-items:center;gap:10px;justify-content:center;font:700 15px var(--b);color:#121212;background:var(--lime);border:0;border-radius:999px;padding:14px 22px;cursor:pointer;box-shadow:0 0 30px rgba(205,245,100,.35)}.notif.on{background:rgba(205,245,100,.14);color:var(--lime);box-shadow:none}
+#a2hs img.appi{width:72px!important;height:72px!important;max-height:none!important;border-radius:18px;margin:0 auto 10px;display:block;box-shadow:none}
+.steps{text-align:left;max-width:300px;margin:6px auto 0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:12px 0;color:#fff;font-size:15px;line-height:1.4}.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#121212;font-weight:700;display:grid;place-items:center;font-size:13px}
 .say{margin-top:28px;display:inline-flex;align-items:center;gap:10px;color:#fff;font:600 15px var(--b);background:none;border:1.5px solid rgba(205,245,100,.5);border-radius:999px;padding:10px 10px 10px 18px;cursor:pointer}
 .say b{color:var(--lime)}.say i{font-style:normal;background:var(--lime);color:#121212;border-radius:999px;padding:6px 12px;font-size:13px}
 .more{margin-top:24px;width:100%}
@@ -208,7 +214,8 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
  <section class="pg" data-id="me_sign" data-q="sign" data-who="me"><h2 class="H H2 rv">Your star sign?</h2><div class="ans"></div></section>
  <section class="pg" data-id="contact">
   <h2 class="H H2 rv">Where can your twin say hi?</h2><p class="sub">Only shown to someone whose card matches yours both ways.</p>
-  <div class="ans"><input class="search" id="contact" maxlength="80" placeholder="@yourhandle" aria-label="Your Instagram or other handle" style="text-align:center"></div>
+  <div class="ans"><div class="plat rv" id="plat" role="radiogroup" aria-label="App"><button type="button" data-p="ig" class="on">Instagram</button><button type="button" data-p="tt">TikTok</button><button type="button" data-p="sc">Snapchat</button><button type="button" data-p="x">X</button></div>
+  <label class="hwrap"><span>@</span><input class="search" id="contact" maxlength="31" placeholder="yourhandle" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your username"></label></div>
   <p class="msg" id="fmsg" role="status"></p>
  </section>
 
@@ -228,6 +235,12 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
   <img id="shrImg" alt="Your Audio Twin story">
   <p>Post it so your twin can find you. The link is on the image.</p>
   <div class="acts"><button class="btn lime" id="shrGo">Share</button><button class="btn ghost" id="shrSave">Save image</button><button class="skip" id="shrCopy" style="margin:0">Copy link</button></div>
+ </div>
+ <div class="shr" id="a2hs" role="dialog" aria-modal="true" aria-label="Turn on notifications">
+  <button class="ib x" id="a2hsX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <img class="appi" src="/apple-touch-icon.png" alt="">
+  <h2 class="H H2" style="font-size:24px">One step on iPhone</h2>
+  <ol class="steps"><li><span>Tap <b>Share</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v13M7 8l5-5 5 5M5 13v7h14v-7"/></svg> at the bottom of Safari</span></li><li><span>Tap <b>Add to Home Screen</b></span></li><li><span>Open <b>Audio Twins</b> from your home screen and tap <b>Notify me</b></span></li></ol>
  </div>
  <div class="shr" id="info" role="dialog" aria-modal="true" aria-label="About">
   <button class="ib x" id="infoX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -250,7 +263,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=id=>document.getElementById(id);
 const PG=Object.fromEntries([...document.querySelectorAll(".pg")].map(p=>[p.dataset.id,p]));
 const FLOW=["intro","tw_city","tw_age","tw_sign","tw_time","tw_year","song","card","me_city","me_age","me_sign","contact","result"];
-const S={tw_city:null,tw_age:"",tw_sign:"",tw_time:"",tw_year:"",me_city:null,me_age:"",me_sign:"",song:null,id:null,token:null,cur:"intro"};
+const S={plat:"ig",push:0,tw_city:null,tw_age:"",tw_sign:"",tw_time:"",tw_year:"",me_city:null,me_age:"",me_sign:"",song:null,id:null,token:null,cur:"intro"};
 let ret=null,hist=[];
 const cityLabel=c=>c?[c.name,c.country].filter(Boolean).join(", "):"";
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)};
@@ -322,12 +335,15 @@ function paintCard(){const set=(id,v,ph="Tap to add")=>{const e=$(id);e.textCont
  $("c_art").innerHTML=S.song&&S.song.art?`<img src="${esc(S.song.art)}" alt="">`:"<i></i>"}
 
 // ---------- state
-const KEYS=["tw_city","tw_age","tw_sign","tw_time","tw_year","me_city","me_age","me_sign","song","id","token","cur"];
+const KEYS=["plat","push","tw_city","tw_age","tw_sign","tw_time","tw_year","me_city","me_age","me_sign","song","id","token","cur"];
 const LS="fmat7";
 function save(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);o.contact=$("contact").value.trim();localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(!o)return null;KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});$("contact").value=o.contact||"";return o}catch(e){return null}}
-$("contact").addEventListener("input",save);
-const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign},song:S.song,contact:$("contact").value.trim(),id:S.id,token:S.token});
+$("contact").addEventListener("input",()=>{const v=$("contact").value.replace(/\s/g,"").replace(/^@+/,"");if(v!==$("contact").value)$("contact").value=v;$("fmsg").textContent="";save()});
+const setPlat=p=>{S.plat=p;document.querySelectorAll("#plat button").forEach(b=>{b.classList.toggle("on",b.dataset.p===p);b.setAttribute("aria-checked",b.dataset.p===p)})};
+$("plat").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setPlat(b.dataset.p);save();$("contact").focus()}});
+const handle=()=>$("contact").value.trim().replace(/^@+/,""),okHandle=()=>/^[A-Za-z0-9._]{2,30}$/.test(handle());
+const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign},song:S.song,contact:okHandle()?S.plat+":"+handle():"",id:S.id,token:S.token});
 
 // ---------- navigation
 const REQ={tw_city:()=>!!S.tw_city,tw_age:()=>!!S.tw_age,tw_sign:()=>!!S.tw_sign,tw_time:()=>!!S.tw_time,me_city:()=>!!S.me_city,me_age:()=>!!S.me_age,me_sign:()=>!!S.me_sign};
@@ -394,18 +410,24 @@ document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];
 // ---------- matching
 async function call(body){const r=await fetch("/api/twin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}
-async function find(){const c=$("cta");c.disabled=true;const old=c.textContent;c.textContent="Searching…";
+async function find(){if(S.cur==="contact"&&!okHandle()){$("fmsg").textContent="Add your username so your twin can say hi.";$("contact").focus();return}
+ const c=$("cta");c.disabled=true;const old=c.textContent;c.textContent="Searching…";
  try{const d=await call(payload());S.id=d.id;S.token=d.token;go("result");render(d);loadCount()}
  catch(e){if(S.cur==="result")toast(e.message);else $("fmsg").textContent=e.message}
  finally{c.disabled=false;if(S.cur!=="result")c.textContent=old}}
+const APPS={ig:["Instagram",h=>"https://instagram.com/"+h],tt:["TikTok",h=>"https://www.tiktok.com/@"+h],sc:["Snapchat",h=>"https://www.snapchat.com/add/"+h],x:["X",h=>"https://x.com/"+h]};
+function contactLink(c){if(!c)return null;const m=String(c).match(/^(ig|tt|sc|x):([A-Za-z0-9._]{2,30})$/);return m?{app:APPS[m[1]][0],h:m[2],url:APPS[m[1]][1](m[2])}:{h:c}}
+function notifBtn(){return S.push?`<button class="notif on" id="notif" disabled>🔔 We'll notify you when your twin shows up</button>`:`<button class="notif" id="notif">🔔 Notify me when my twin shows up</button>`}
 function render(d){const best=d.matches[0],top=best?.level||0;let h="";if(top>=2)setTimeout(confetti,600);
  if(best&&top>=2){const p=best.me;
   h=`<p class="k rv">It's a match</p><h2 class="H H1 rv" style="margin-top:8px">How you're connected</h2><p class="sub">Your audio twin is close to <b style="color:#fff">${esc(cityLabel(p.city))}</b>. ${esc(p.age)}, ${esc(p.sign)}${p.time?`, listens in the ${esc(p.time.toLowerCase())}`:""}.</p>`;
-  h+=best.contact?`<button class="say" data-copy="${esc(best.contact)}">Say hi <b>${esc(best.contact)}</b><i>Copy</i></button>`:`<p class="sub">They haven't left a handle yet. Check back soon.</p>`;
+  const ct=contactLink(best.contact);
+  h+=ct?(ct.url?`<a class="say" href="${esc(ct.url)}" target="_blank" rel="noopener">Say hi on ${esc(ct.app)} <b>@${esc(ct.h)}</b><i>Open</i></a>`:`<button class="say" data-copy="${esc(ct.h)}">Say hi <b>${esc(ct.h)}</b><i>Copy</i></button>`):`<p class="sub">They haven't left a handle yet. Check back soon.</p>`;
  }else if(best){h=`<h2 class="H H1">Someone's close</h2><p class="sub">A listener in <b style="color:#fff">${esc(cityLabel(best.me.city))}</b> fits your twin's card, but their card doesn't describe you yet.</p>`}
- else{const cn=esc(S.tw_city?.name||"their city");h=`<h2 class="H H1">You're on the map</h2><p class="sub">Your twin hasn't posted yet${d.inCity?`. ${d.inCity} ${d.inCity===1?"person":"people"} from ${cn} ${d.inCity===1?"is":"are"} already here`:""}. Share your story so they find you. We'll check again when you come back.</p>`}
+ else{const cn=esc(S.tw_city?.name||"their city");h=`<h2 class="H H1">You're on the map</h2><p class="sub">Your twin hasn't posted yet${d.inCity?`. ${d.inCity} ${d.inCity===1?"person":"people"} from ${cn} ${d.inCity===1?"is":"are"} already here`:""}. Share your story so they find you, and turn on alerts so you know the moment they show up.</p>`}
+ if(!(best&&top>=2))h+=notifBtn();
  h+=`<p><button class="lnk" id="recheck">Check again</button></p>`;
- $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);makeStory()}
+ $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);const nb=$("notif");if(nb&&!S.push)nb.addEventListener("click",enablePush);makeStory()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
 const openInfo=()=>$("info").classList.add("on"),closeInfo=()=>$("info").classList.remove("on");$("how").addEventListener("click",openInfo);$("infoB").addEventListener("click",openInfo);$("infoX").addEventListener("click",closeInfo);$("info").addEventListener("click",e=>{if(e.target.id==="info")closeInfo()});
 $("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}S.id=S.token=null;save();hist=[];toast("Removed. Nothing of yours is left.");show("intro",-1);loadCount()});
@@ -445,9 +467,35 @@ function confetti(){if(reduce)return;const c=$("confetti"),x=c.getContext("2d"),
  try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}}
 async function loadCount(){try{const d=await (await fetch("/api/twin")).json();if(d.count>0){$("liveN").textContent=`${d.count.toLocaleString()} ${d.count===1?"person is":"people are"} looking`;$("live").hidden=false}}catch(e){}}
 
-const saved=restore();loadCount();
-if(saved&&S.id){show("result");$("rBody").innerHTML=`<div class="spin" style="margin:30px auto"></div>`;find()}
-else show(saved&&PG[S.cur]&&S.cur!=="result"?S.cur:"intro");
+// ---------- notifications
+const VAPID="BOM0fILxnPazs_Qyvl1laxbssn6SJdG6-T2UwoQi-GYDOjS6mkqN5jOWskOV16A8-3DXKzNOv7Gj30qr16N7hVc";
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+function u8(b){const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+async function enablePush(){
+ if(!S.id){toast("Save your cards first");return}
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+  if(isIOS&&!standalone){history.replaceState(null,"","/?r="+S.id+"."+S.token);$("a2hs").classList.add("on");return}
+  toast("This browser can't send notifications. Come back here to check.");return}
+ try{const perm=await Notification.requestPermission();if(perm!=="granted"){toast("Notifications are off for this site");return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+  await call({action:"push",id:S.id,token:S.token,sub:sub.toJSON()});S.push=1;save();
+  const nb=$("notif");if(nb){nb.outerHTML=notifBtn()}toast("Done! We'll tell you when they show up")}
+ catch(e){toast("Couldn't turn on notifications. Try again.")}}
+$("a2hsX").addEventListener("click",()=>$("a2hs").classList.remove("on"));$("a2hs").addEventListener("click",e=>{if(e.target.id==="a2hs")$("a2hs").classList.remove("on")});
+// opened from the home screen icon: bring the saved cards over from Safari
+async function fromLink(){const m=location.search.match(/[?&]r=([0-9a-f-]{36})\.([A-Za-z0-9_-]{20,})/);if(!m)return false;
+ history.replaceState(null,"","/");if(S.id===m[1])return false;
+ try{const d=await call({action:"get",id:m[1],token:m[2]});const e=d.entry;S.id=m[1];S.token=m[2];
+  Object.assign(S,{tw_city:e.twin.city,tw_age:String(e.twin.age),tw_sign:e.twin.sign,tw_time:e.twin.time||"",tw_year:e.twin.year?String(e.twin.year):"",me_city:e.me.city,me_age:String(e.me.age),me_sign:e.me.sign,song:e.song||null,push:d.push?1:0});
+  const ct=contactLink(e.contact);if(ct&&ct.url){setPlat(Object.keys(APPS).find(k=>APPS[k][0]===ct.app));$("contact").value=ct.h}save();return true}catch(x){return false}}
+if(/[?&]match=1/.test(location.search))history.replaceState(null,"","/");
+const saved=restore();setPlat(S.plat||"ig");{const o=saved&&saved.contact;if(o&&/^(ig|tt|sc|x):/.test(o)){}}loadCount();
+fromLink().then(moved=>{
+if((saved||moved)&&S.id){show("result");$("rBody").innerHTML=`<div class="spin" style="margin:30px auto"></div>`;find()}
+else show(saved&&PG[S.cur]&&S.cur!=="result"?S.cur:"intro");});
 window.__story=()=>makeStory().then(()=>storyURL);
 }
 </script>

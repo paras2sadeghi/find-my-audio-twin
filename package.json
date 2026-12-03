@@ -2,9 +2,12 @@
   "name": "find-my-audio-twin",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@vercel/blob": "^1.1.1",
-    "@vercel/og": "0.6.8"
+    "@vercel/og": "0.6.8",
+    "web-push": "^3.6.7"
   }
 }

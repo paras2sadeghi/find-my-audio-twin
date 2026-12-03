@@ -1,0 +1,2 @@
+{"name":"Audio Twins","short_name":"Audio Twins","display":"standalone","background_color":"#121212","theme_color":"#121212","scope":"/",
+ "icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
