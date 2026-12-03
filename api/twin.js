@@ -75,7 +75,23 @@ async function owned(id, token) {
 }
 
 let countCache = { n: 0, at: 0 };
-export async function GET() {
+async function stats() {
+  const blobs = await listAll("c/", 5000);
+  const all = (await Promise.all(blobs.map(b => readJson(b.url)))).filter(e => e && e.me && e.twin);
+  let mutual = 0, oneWay = 0, notifyOn = 0; const cities = {};
+  for (const e of all) { const k = e.me.city?.name; if (k) cities[k] = (cities[k] || 0) + 1; }
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const A = all[i], B = all[j];
+    const ab = B.me.city?.id === A.twin.city?.id ? compare(A.twin, B.me).miss.length : 9;
+    const ba = A.me.city?.id === B.twin.city?.id ? compare(B.twin, A.me).miss.length : 9;
+    if (ab <= 1 && ba <= 1) mutual++; else if (ab <= 1 || ba <= 1) oneWay++;
+  }
+  const top = Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return { entries: all.length, mutualPairs: mutual, oneWay, topCities: top };
+}
+export async function GET(request) {
+  const u = new URL(request.url);
+  if (u.searchParams.get("stats") && process.env.STATS_KEY && u.searchParams.get("stats") === process.env.STATS_KEY) return json(await stats(), 200, { "cache-control": "no-store" });
   if (Date.now() - countCache.at > 60_000) {
     try { countCache = { n: (await listAll("k/", 20000)).length, at: Date.now() }; } catch {}
   }
