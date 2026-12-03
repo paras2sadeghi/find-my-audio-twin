@@ -1,9 +1,8 @@
-import { put, list, del } from "@vercel/blob";
+import { cmd, pipe, dbReady } from "../lib/db.js";
 import { randomUUID, randomBytes } from "node:crypto";
 import webpush from "web-push";
 import { SIGNS, TIMES, sha, norm, str, json, limited, geocode, cleanCity, cleanSong } from "../lib/core.js";
 
-const OPTS = { access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60 };
 const MAX_YEAR = new Date().getFullYear();
 const PUSH_OK = !!(process.env.VAPID_PUBLIC && process.env.VAPID_PRIVATE);
 if (PUSH_OK) webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:hello@parastoo.studio", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
@@ -19,22 +18,15 @@ function cleanSub(sub) {
   if (!/^https:\/\//.test(ep) || ep.length > 600 || typeof k.p256dh !== "string" || typeof k.auth !== "string" || k.p256dh.length > 200 || k.auth.length > 100) return null;
   return { endpoint: ep, keys: { p256dh: k.p256dh, auth: k.auth } };
 }
-async function readPointer(id) {
-  const r = await list({ prefix: `k/${id}.json`, limit: 1 });
-  return r.blobs[0] ? await readJson(r.blobs[0].url) : null;
-}
 // tell someone their twin just showed up (once per pair)
 async function notify(otherId, fromId, city) {
   if (!PUSH_OK) return;
-  const p = await readPointer(otherId);
-  if (!p || !p.sub) return;
-  const seen = Array.isArray(p.seen) ? p.seen : [];
-  if (seen.includes(fromId)) return;
+  const u = await getUser(otherId);
+  if (!u || !u.sub || u.seen.includes(fromId)) return;
   const payload = JSON.stringify({ title: "Your Audio Twin just showed up 🎧", body: `Someone near ${city} matches your card. Tap to say hi.`, url: "/?match=1" });
-  try { await webpush.sendNotification(p.sub, payload, { TTL: 60 * 60 * 24 * 7 }); }
-  catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) { delete p.sub; } else return; }
-  p.seen = [...seen, fromId].slice(-50);
-  await put(`k/${otherId}.json`, JSON.stringify(p), OPTS).catch(() => {});
+  try { await webpush.sendNotification(u.sub, payload, { TTL: 60 * 60 * 24 * 7 }); }
+  catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await cmd("HDEL", `u:${otherId}`, "sub").catch(() => {}); else return; }
+  await cmd("HSET", `u:${otherId}`, "seen", JSON.stringify([...u.seen, fromId].slice(-50))).catch(() => {});
 }
 
 async function person(p, needTime) {
@@ -57,28 +49,27 @@ function compare(desc, p) {
   return { hit, miss };
 }
 
-async function readJson(url) {
-  try { const r = await fetch(url + "?v=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; }
-  catch { return null; }
-}
-async function listAll(prefix, max) {
-  const out = []; let cursor;
-  do { const r = await list({ prefix, cursor, limit: 1000 }); out.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; }
-  while (cursor && out.length < max);
-  return out.slice(0, max);
+async function getUser(id) {
+  if (!/^[0-9a-f-]{36}$/.test(String(id || ""))) return null;
+  const a = await cmd("HGETALL", `u:${id}`);
+  if (!a || !a.length) return null;
+  const o = {}; for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1];
+  try { o.d = o.d ? JSON.parse(o.d) : null; o.sub = o.sub ? JSON.parse(o.sub) : null; o.seen = o.seen ? JSON.parse(o.seen) : []; } catch { return null; }
+  return o;
 }
 async function owned(id, token) {
-  if (!/^[0-9a-f-]{36}$/.test(String(id || "")) || !token) return null;
-  const r = await list({ prefix: `k/${id}.json`, limit: 1 });
-  const p = r.blobs[0] ? await readJson(r.blobs[0].url) : null;
-  return p && p.h === sha(token) ? p : null;
+  if (!token) return null;
+  const u = await getUser(id);
+  return u && u.h === sha(token) ? u : null;
 }
-
 let countCache = { n: 0, at: 0 };
+async function loadUsers(ids) {
+  const rows = await pipe(ids.map(id => ["HGET", `u:${id}`, "d"]));
+  return rows.map(r => { try { return r ? JSON.parse(r) : null; } catch { return null; } }).filter(e => e && e.me && e.twin);
+}
 async function stats() {
-  const blobs = await listAll("c/", 5000);
-  const all = (await Promise.all(blobs.map(b => readJson(b.url)))).filter(e => e && e.me && e.twin);
-  let mutual = 0, oneWay = 0, notifyOn = 0; const cities = {};
+  const all = await loadUsers((await cmd("SMEMBERS", "all")).slice(0, 5000));
+  let mutual = 0, oneWay = 0; const cities = {};
   for (const e of all) { const k = e.me.city?.name; if (k) cities[k] = (cities[k] || 0) + 1; }
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     const A = all[i], B = all[j];
@@ -86,19 +77,20 @@ async function stats() {
     const ba = A.me.city?.id === B.twin.city?.id ? compare(B.twin, A.me).miss.length : 9;
     if (ab <= 1 && ba <= 1) mutual++; else if (ab <= 1 || ba <= 1) oneWay++;
   }
-  const top = Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  return { entries: all.length, mutualPairs: mutual, oneWay, topCities: top };
+  return { entries: all.length, mutualPairs: mutual, oneWay, topCities: Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8) };
 }
 export async function GET(request) {
   const u = new URL(request.url);
   if (u.searchParams.get("stats") && process.env.STATS_KEY && u.searchParams.get("stats") === process.env.STATS_KEY) return json(await stats(), 200, { "cache-control": "no-store" });
+  if (!dbReady) return json({ count: 0 }, 200);
   if (Date.now() - countCache.at > 60_000) {
-    try { countCache = { n: (await listAll("k/", 20000)).length, at: Date.now() }; } catch {}
+    try { countCache = { n: await cmd("SCARD", "all"), at: Date.now() }; } catch {}
   }
   return json({ count: countCache.n }, 200, { "cache-control": "public, s-maxage=60" });
 }
 
 export async function POST(request) {
+  if (!dbReady) return json({ error: "We're upgrading. Back in a few minutes!" }, 503);
   if (limited(request, "twin", 20, 60_000)) return json({ error: "Too many tries. Give it a minute." }, 429);
   const body = await request.json().catch(() => null);
   if (!body) return json({ error: "Bad request" }, 400);
@@ -108,21 +100,20 @@ export async function POST(request) {
     if (!p) return json({ error: "Save your cards first." }, 404);
     const sub = cleanSub(body.sub);
     if (!sub) return json({ error: "Couldn't turn on notifications." }, 400);
-    await put(`k/${body.id}.json`, JSON.stringify({ ...p, sub }), OPTS);
+    await cmd("HSET", `u:${body.id}`, "sub", JSON.stringify(sub));
     return json({ ok: true });
   }
   if (body.action === "get") {
     const p = await owned(body.id, body.token);
     if (!p) return json({ error: "Not found" }, 404);
-    const r = await list({ prefix: p.path, limit: 1 });
-    const e = r.blobs[0] ? await readJson(r.blobs[0].url) : null;
+    const e = p.d;
     if (!e) return json({ error: "Not found" }, 404);
     return json({ entry: { me: e.me, twin: e.twin, song: e.song, genre: e.genre, artists: e.artists, contact: e.contact }, push: !!p.sub });
   }
   if (body.action === "delete") {
     const p = await owned(body.id, body.token);
     if (!p) return json({ error: "Not found" }, 404);
-    await del([p.path, `k/${body.id}.json`]).catch(() => {});
+    await pipe([["DEL", `u:${body.id}`], ["SREM", `c:${p.d?.me?.city?.id}`, body.id], ["SREM", "all", body.id]]).catch(() => {});
     countCache.at = 0;
     return json({ ok: true });
   }
@@ -140,14 +131,14 @@ export async function POST(request) {
   if (body.id && body.token && (old = await owned(body.id, String(body.token)))) { id = body.id; token = String(body.token); }
   else { id = randomUUID(); token = randomBytes(24).toString("base64url"); }
 
-  const path = `c/${me.city.id}/${id}.json`;
-  if (old && old.path !== path) await del(old.path).catch(() => {});
-  await put(path, JSON.stringify({ id, me, twin, song, genre, artists, contact, at: Date.now() }), OPTS);
-  await put(`k/${id}.json`, JSON.stringify({ ...(old || {}), h: sha(token), path }), OPTS);
+  const entry = { id, me, twin, song, genre, artists, contact, at: Date.now() };
+  const ops = [["HSET", `u:${id}`, "d", JSON.stringify(entry), "h", sha(token)], ["SADD", `c:${me.city.id}`, id], ["SADD", "all", id]];
+  if (old && old.d?.me?.city?.id && old.d.me.city.id !== me.city.id) ops.push(["SREM", `c:${old.d.me.city.id}`, id]);
+  await pipe(ops);
   if (!old) countCache.at = 0;
 
-  const blobs = (await listAll(`c/${twin.city.id}/`, 500)).filter(b => !b.pathname.endsWith(`/${id}.json`));
-  const people = (await Promise.all(blobs.map(b => readJson(b.url)))).filter(Boolean);
+  const ids = (await cmd("SMEMBERS", `c:${twin.city.id}`)).filter(x => x !== id).slice(0, 500);
+  const people = await loadUsers(ids);
 
   const matches = [], toNotify = [];
   for (const o of people) {
