@@ -7,7 +7,7 @@
 <meta name="description" content="Wrapped 2026 paired you with an Audio Twin somewhere in the world. Upload your screenshot and find them.">
 <meta property="og:title" content="Don't freak out, but you have a twin. Let's find them.">
 <meta property="og:description" content="Wrapped says you have an Audio Twin. Find them.">
-<meta property="og:image" content="https://find-my-audio-twin-brown.vercel.app/api/og">
+<meta property="og:image" content="https://audiotwins.vercel.app/api/og">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
@@ -411,7 +411,7 @@ const openInfo=()=>$("info").classList.add("on"),closeInfo=()=>$("info").classLi
 $("del").addEventListener("click",async()=>{if(S.id){try{await call({action:"delete",id:S.id,token:S.token})}catch(e){}}S.id=S.token=null;save();hist=[];toast("Removed. Nothing of yours is left.");show("intro",-1);loadCount()});
 
 // ---------- story image (1080×1920), the Wrapped twin card
-let storyBlob=null,storyURL="";const SITE=/^(localhost|127\.)/.test(location.hostname)?"find-my-audio-twin-brown.vercel.app":location.host,ORIGIN="https://"+SITE;
+let storyBlob=null,storyURL="";const SITE=/^(localhost|127\.)/.test(location.hostname)?"audiotwins.vercel.app":location.host,ORIGIN="https://"+SITE;
 async function makeStory(){
  try{await Promise.all([document.fonts.load('800 60px Archivo'),document.fonts.load('400 40px "Instrument Sans"')])}catch(e){}
  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
