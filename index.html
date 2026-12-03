@@ -141,7 +141,7 @@ div.st{cursor:default}
 .notif{margin:22px auto 0;display:flex;align-items:center;gap:10px;justify-content:center;font:700 15px var(--b);color:#121212;background:var(--lime);border:0;border-radius:999px;padding:14px 22px;cursor:pointer;box-shadow:0 0 30px rgba(205,245,100,.35)}.notif.on{background:rgba(205,245,100,.14);color:var(--lime);box-shadow:none}
 #a2hs img.appi{width:72px!important;height:72px!important;max-height:none!important;border-radius:18px;margin:0 auto 10px;display:block;box-shadow:none}
 .steps{text-align:left;max-width:300px;margin:6px auto 0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:12px 0;color:#fff;font-size:15px;line-height:1.4}.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#121212;font-weight:700;display:grid;place-items:center;font-size:13px}
-.say{margin-top:28px;display:inline-flex;align-items:center;gap:10px;color:#fff;font:600 15px var(--b);background:none;border:1.5px solid rgba(205,245,100,.5);border-radius:999px;padding:10px 10px 10px 18px;cursor:pointer}
+.say{margin-top:28px;display:inline-flex;align-items:center;gap:10px;color:#fff;font:600 15px var(--b);background:none;border:1.5px solid rgba(205,245,100,.5);border-radius:999px;padding:10px 10px 10px 18px;cursor:pointer;white-space:nowrap;text-decoration:none}
 .say b{color:var(--lime)}.say i{font-style:normal;background:var(--lime);color:#121212;border-radius:999px;padding:6px 12px;font-size:13px}
 .more{margin-top:24px;width:100%}
 .more details{border-top:1px solid rgba(255,255,255,.1);padding:13px 0;text-align:left}.more summary{cursor:pointer;color:var(--mute);font-size:14px}.more p{margin:8px 0 0;color:var(--mute);font-size:14px}
@@ -423,7 +423,7 @@ function render(d){const best=d.matches[0],top=best?.level||0;let h="";if(top>=2
  if(best&&top>=2){const p=best.me;
   h=`<p class="k rv">It's a match</p><h2 class="H H1 rv" style="margin-top:8px">How you're connected</h2><p class="sub">Your audio twin is close to <b style="color:#fff">${esc(cityLabel(p.city))}</b>. ${esc(p.age)}, ${esc(p.sign)}${p.time?`, listens in the ${esc(p.time.toLowerCase())}`:""}.</p>`;
   const ct=contactLink(best.contact);
-  h+=ct?(ct.url?`<a class="say" href="${esc(ct.url)}" target="_blank" rel="noopener">Say hi on ${esc(ct.app)} <b>@${esc(ct.h)}</b><i>Open</i></a>`:`<button class="say" data-copy="${esc(ct.h)}">Say hi <b>${esc(ct.h)}</b><i>Copy</i></button>`):`<p class="sub">They haven't left a handle yet. Check back soon.</p>`;
+  h+=ct?(ct.url?`<a class="say" href="${esc(ct.url)}" target="_blank" rel="noopener">Say hi <b>@${esc(ct.h)}</b><i>${esc(ct.app)} ↗</i></a>`:`<button class="say" data-copy="${esc(ct.h)}">Say hi <b>${esc(ct.h)}</b><i>Copy</i></button>`):`<p class="sub">They haven't left a handle yet. Check back soon.</p>`;
  }else if(best){h=`<h2 class="H H1">Someone's close</h2><p class="sub">A listener in <b style="color:#fff">${esc(cityLabel(best.me.city))}</b> fits your twin's card, but their card doesn't describe you yet.</p>`}
  else{const cn=esc(S.tw_city?.name||"their city");h=`<h2 class="H H1">You're on the map</h2><p class="sub">Your twin hasn't posted yet${d.inCity?`. ${d.inCity} ${d.inCity===1?"person":"people"} from ${cn} ${d.inCity===1?"is":"are"} already here`:""}. Share your story so they find you, and turn on alerts so you know the moment they show up.</p>`}
  if(!(best&&top>=2))h+=notifBtn();
