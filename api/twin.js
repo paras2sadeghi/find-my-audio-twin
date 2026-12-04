@@ -185,15 +185,18 @@ export async function POST(request) {
   near.sort((a, b) => b.score - a.score);
 
   // people whose twin lives in YOUR city, and how many of them describe someone like you
-  let looking = 0, forYou = 0;
+  let looking = 0, forYou = 0, seekers = [];
   try {
     const lids = (await cmd("SMEMBERS", `t:${me.city.id}`)).filter(x => x !== id).slice(0, 500);
     const lp = await loadUsers(lids);
     looking = lp.length;
-    forYou = lp.filter(o => o.twin && compare(o.twin, me).miss.length <= 2).length;
+    const fy = lp.filter(o => o.twin).map(o => ({ o, c: compare(o.twin, me) })).filter(x => x.c.miss.length <= 2).sort((a, b) => a.c.miss.length - b.c.miss.length);
+    forYou = fy.length;
+    // who is looking for someone like you: their own card only, never their contact
+    seekers = fy.slice(0, 3).map(({ o, c }) => ({ me: { city: { name: o.me.city.name, country: o.me.city.country }, age: o.me.age, sign: o.me.sign, time: o.me.time || null }, song: o.song || null, off: c.miss }));
   } catch {}
   const label = [me.city.name, me.city.country].filter(Boolean).join(", ");
   await Promise.allSettled(toNotify.slice(0, 10).map(oid => Promise.race([notify(oid, id, label), new Promise(r => setTimeout(r, 4000))])));
   return json({ id, token, matches: matches.slice(0, 20).map(({ score, ...m }) => m), inCity: people.length,
-    near: near.slice(0, 3).map(({ score, ...m }) => m), looking, forYou });
+    near: near.slice(0, 3).map(({ score, ...m }) => m), looking, forYou, seekers });
 }
