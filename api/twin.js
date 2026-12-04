@@ -1,7 +1,8 @@
 import { cmd, pipe, dbReady } from "../lib/db.js";
 import { randomUUID, randomBytes } from "node:crypto";
 import webpush from "web-push";
-import { SIGNS, TIMES, sha, norm, str, json, limited, geocode, cleanCity, cleanSong } from "../lib/core.js";
+import { SIGNS, TIMES, sha, norm, str, json, limited, geocode, cleanCity, cleanSong, isCountryLevel } from "../lib/core.js";
+const cKey = c => `k:${norm(c?.country)}`, ckKey = c => `kc:${norm(c?.country)}`;
 
 const MAX_YEAR = new Date().getFullYear();
 const PUSH_OK = !!(process.env.VAPID_PUBLIC && process.env.VAPID_PRIVATE);
@@ -86,7 +87,9 @@ export async function GET(request) {
     const ids = (await cmd("SMEMBERS", "all")).slice(0, 5000);
     const rows = await pipe(ids.map(i => ["HGET", `u:${i}`, "d"]));
     const ops = [];
-    rows.forEach((r, k) => { try { const e = JSON.parse(r); if (e?.twin?.city?.id) ops.push(["SADD", `t:${e.twin.city.id}`, ids[k]]); } catch {} });
+    rows.forEach((r, k) => { try { const e = JSON.parse(r); if (e?.twin?.city?.id) ops.push(["SADD", `t:${e.twin.city.id}`, ids[k]]);
+      if (e?.me?.city?.country) ops.push(["SADD", cKey(e.me.city), ids[k]]);
+      if (isCountryLevel(e?.me?.city)) ops.push(["SADD", ckKey(e.me.city), ids[k]]); } catch {} });
     for (let i = 0; i < ops.length; i += 200) await pipe(ops.slice(i, i + 200));
     return json({ indexed: ops.length }, 200, { "cache-control": "no-store" });
   }
@@ -121,7 +124,7 @@ export async function POST(request) {
   if (body.action === "delete") {
     const p = await owned(body.id, body.token);
     if (!p) return json({ error: "Not found" }, 404);
-    await pipe([["DEL", `u:${body.id}`], ["SREM", `c:${p.d?.me?.city?.id}`, body.id], ["SREM", `t:${p.d?.twin?.city?.id}`, body.id], ["SREM", "all", body.id]]).catch(() => {});
+    await pipe([["DEL", `u:${body.id}`], ["SREM", `c:${p.d?.me?.city?.id}`, body.id], ["SREM", `t:${p.d?.twin?.city?.id}`, body.id], ["SREM", cKey(p.d?.me?.city), body.id], ["SREM", ckKey(p.d?.me?.city), body.id], ["SREM", "all", body.id]]).catch(() => {});
     countCache.at = 0;
     return json({ ok: true });
   }
@@ -141,12 +144,20 @@ export async function POST(request) {
 
   const entry = { id, me, twin, song, genre, artists, contact, at: Date.now() };
   const ops = [["HSET", `u:${id}`, "d", JSON.stringify(entry), "h", sha(token)], ["SADD", `c:${me.city.id}`, id], ["SADD", `t:${twin.city.id}`, id], ["SADD", "all", id]];
+  if (me.city.country) ops.push(["SADD", cKey(me.city), id]);
+  if (isCountryLevel(me.city)) ops.push(["SADD", ckKey(me.city), id]);
+  if (old?.d?.me?.city?.country && norm(old.d.me.city.country) !== norm(me.city.country)) ops.push(["SREM", cKey(old.d.me.city), id], ["SREM", ckKey(old.d.me.city), id]);
+  if (old?.d?.me?.city && isCountryLevel(old.d.me.city) && !isCountryLevel(me.city)) ops.push(["SREM", ckKey(old.d.me.city), id]);
   if (old && old.d?.me?.city?.id && old.d.me.city.id !== me.city.id) ops.push(["SREM", `c:${old.d.me.city.id}`, id]);
   if (old && old.d?.twin?.city?.id && old.d.twin.city.id !== twin.city.id) ops.push(["SREM", `t:${old.d.twin.city.id}`, id]);
   await pipe(ops);
   if (!old) countCache.at = 0;
 
-  const ids = (await cmd("SMEMBERS", `c:${twin.city.id}`)).filter(x => x !== id).slice(0, 500);
+  // twin city given as a whole country -> anyone living in that country; otherwise that city,
+  // plus people who typed the country itself as their own city
+  let pool = isCountryLevel(twin.city) ? await cmd("SMEMBERS", cKey(twin.city))
+    : [...new Set([...(await cmd("SMEMBERS", `c:${twin.city.id}`)), ...(twin.city.country ? await cmd("SMEMBERS", ckKey(twin.city)) : [])])];
+  const ids = pool.filter(x => x !== id).slice(0, 500);
   const people = await loadUsers(ids);
 
   const matches = [], toNotify = [], near = [];
