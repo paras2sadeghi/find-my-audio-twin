@@ -105,6 +105,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 va
 .near li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
 .near img,.near i{width:46px;height:46px;border-radius:8px;flex:none;background:linear-gradient(140deg,#a7a0ff,#3a3550)}
 .near b{font-weight:600;font-size:15px}.near small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.near em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;color:#121212;background:var(--lime);padding:2px 8px;border-radius:999px}
+.mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-size:14px;color:var(--mute)}.mine button{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;cursor:pointer}.mine button::after{content:" ✎";opacity:.5;font-weight:400}
 .res li.typed{color:var(--lime);font-weight:600;font-size:15px;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 12px 12px;margin-top:4px}
 .empty{color:var(--mute);font-size:14px;padding:12px 14px}
 .age{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:40px}
@@ -223,6 +224,7 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
   <h2 class="H H2 rv">Where can your twin say hi?</h2><p class="sub">Only shown to someone whose card matches yours both ways.</p>
   <div class="ans"><div class="plat rv" id="plat" role="radiogroup" aria-label="App"><button type="button" data-p="ig" class="on">Instagram</button><button type="button" data-p="tt">TikTok</button><button type="button" data-p="sc">Snapchat</button><button type="button" data-p="x">X</button></div>
   <label class="hwrap"><span>@</span><input class="search" id="contact" maxlength="31" placeholder="yourhandle" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your username"></label></div>
+  <div class="mine" id="mine" hidden><span>You</span><button type="button" data-goto="me_city" id="m_city"></button><button type="button" data-goto="me_age" id="m_age"></button><button type="button" data-goto="me_sign" id="m_sign"></button></div>
   <p class="msg" id="fmsg" role="status"></p>
  </section>
 
@@ -230,7 +232,7 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
  <section class="pg" data-id="result" data-globe="pair">
   <div id="rBody" style="width:100%"></div>
   <div style="flex:1;min-height:230px"></div>
-    <p class="links"><button class="lnk" data-goto="card">Edit my cards</button> · <button class="lnk" id="del">Remove me</button> · <button class="lnk" id="how">How it works</button></p>
+    <p class="links"><button class="lnk" data-goto="card">Edit twin's card</button> · <button class="lnk" data-goto="contact">Edit my info</button> · <button class="lnk" id="del">Remove me</button> · <button class="lnk" id="how">How it works</button></p>
 
  </section>
 
@@ -360,9 +362,10 @@ const TWIN=["tw_city","tw_age","tw_sign","tw_time"];
 function show(id,dir=1){const prev=S.cur;S.cur=id;Object.entries(PG).forEach(([k,p])=>{p.classList.toggle("on",k===id);p.classList.toggle("left",k!==id&&dir<0)});
  const p=PG[id];p.scrollTop=0;
  if(p.querySelector(".choice"))pressed(id);
- if(p.dataset.q==="age"){const ai=$("in_"+id);ai.value=S[id]||"";p.querySelector("[data-agego]").disabled=!S[id];setTimeout(()=>ai.focus(),380)}
+ if(p.dataset.q==="age"){const ai=$("in_"+id);ai.value=S[id]||"";p.querySelector("[data-agego]").disabled=!S[id];setTimeout(()=>{ai.focus();ai.select()},380)}
  const si=$("in_"+id);if(si&&(p.dataset.q==="city"||p.dataset.q==="song")){si.value="";$("ls_"+id).innerHTML="";if(matchMedia("(hover:hover)").matches)setTimeout(()=>si.focus(),350)}
  if(id==="card")paintCard();
+ if(id==="contact"){const m=$("mine");m.hidden=!(S.me_city&&S.me_age&&S.me_sign);if(!m.hidden){$("m_city").textContent=S.me_city.name;$("m_age").textContent=S.me_age;$("m_sign").textContent=S.me_sign}}
  $("back").disabled=id==="intro";
  const qi=FLOW.indexOf(id);$("prog").style.opacity=id==="intro"||id==="result"?0:1;$("progB").style.width=`${Math.round(qi/(FLOW.length-1)*100)}%`;
  setGlobe(p.dataset.globe);updFoot();save()}
@@ -375,7 +378,7 @@ function advance(){const id=S.cur;
  if(id==="tw_city"&&S.tw_age&&S.tw_sign&&S.tw_time&&S.cameFromShot)return go("card");
  go(FLOW[FLOW.indexOf(id)+1])}
 $("back").addEventListener("click",()=>{ret=null;const p=hist.pop()||FLOW[Math.max(0,FLOW.indexOf(S.cur)-1)];show(p,-1)});
-document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(!g)return;if(S.cur==="card"||S.cur==="result")ret=g.dataset.goto==="card"?null:"card";go(g.dataset.goto)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(!g)return;if(S.cur==="contact")ret=g.dataset.goto==="contact"?null:"contact";else if(S.cur==="card"||S.cur==="result")ret=g.dataset.goto==="card"||g.dataset.goto==="contact"?null:"card";go(g.dataset.goto)});
 $("nextc").addEventListener("click",()=>go("tw_city"));
 {let ty=null,lock=0;const fr=$("frame"),nx=()=>{if(S.cur!=="intro"||Date.now()<lock)return;lock=Date.now()+900;go("tw_city")};
  fr.addEventListener("wheel",e=>{if(S.cur==="intro"&&e.deltaY>18){e.preventDefault();nx()}},{passive:false});
