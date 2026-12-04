@@ -110,7 +110,8 @@ export async function GET(request) {
       const best = Math.min(...by.map(o => compare(o.d.twin, p.d.me).miss.length));
       const g = best === 0 ? "strong" : best === 1 ? "close" : "cityOnly";
       groups[g]++;
-      if (g !== "cityOnly") list.push({ level: g, contact: p.d.contact || "", city: p.d.me.city?.name || "", lookingForThem: by.length });
+      if (g !== "cityOnly") list.push({ level: g, contact: p.d.contact || "", city: p.d.me.city?.name || "", lookingForThem: by.length,
+        seekers: by.map(o => ({ contact: o.d.contact || "", from: o.d.me?.city?.name || "", off: compare(o.d.twin, p.d.me).miss })).sort((a, b) => a.off.length - b.off.length) });
       if (g === "cityOnly") continue;
       if (!p.sub || p.nudged) continue;
       reachable++;
