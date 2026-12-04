@@ -95,6 +95,26 @@ async function stats() {
 export async function GET(request) {
   const u = new URL(request.url);
   if (u.searchParams.get("stats") && process.env.STATS_KEY && u.searchParams.get("stats") === process.env.STATS_KEY) return json(await stats(), 200, { "cache-control": "no-store" });
+  if (u.searchParams.get("nudge") && process.env.STATS_KEY && u.searchParams.get("nudge") === process.env.STATS_KEY) {
+    // one-off: tell people with alerts on that someone's twin card describes them. dry=1 only counts.
+    const dry = u.searchParams.get("dry") !== "0";
+    const ids = (await cmd("SMEMBERS", "all")).slice(0, 5000);
+    const rows = await pipe(ids.flatMap(i => [["HGET", `u:${i}`, "d"], ["HGET", `u:${i}`, "sub"], ["HGET", `u:${i}`, "nudged"]]));
+    const people = ids.map((i, k) => { try { return { id: i, d: JSON.parse(rows[k * 3]), sub: rows[k * 3 + 1] ? JSON.parse(rows[k * 3 + 1]) : null, nudged: !!rows[k * 3 + 2] }; } catch { return null; } }).filter(x => x?.d?.me && x?.d?.twin);
+    let described = 0, reachable = 0, sent = 0;
+    for (const p of people) {
+      const by = people.filter(o => o.id !== p.id && describes(o.d.twin, p.d.me));
+      if (!by.length) continue;
+      described++;
+      if (!p.sub || p.nudged) continue;
+      reachable++;
+      if (!dry) {
+        await pushTo(p, p.id, { title: "Someone described you 👀", body: `${by.length === 1 ? "Someone" : by.length + " people"} on Audio Twin Finder described someone just like you. Tap to see if it's your twin.`, url: "/?match=1" });
+        await cmd("HSET", `u:${p.id}`, "nudged", "1"); sent++;
+      }
+    }
+    return json({ people: people.length, described, withAlerts: reachable, sent, dry }, 200, { "cache-control": "no-store" });
+  }
   if (u.searchParams.get("backfill") && process.env.STATS_KEY && u.searchParams.get("backfill") === process.env.STATS_KEY) {
     const ids = (await cmd("SMEMBERS", "all")).slice(0, 5000);
     const rows = await pipe(ids.map(i => ["HGET", `u:${i}`, "d"]));
