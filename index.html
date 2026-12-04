@@ -100,6 +100,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 va
 .res li:hover,.res li[aria-selected=true]{background:rgba(255,255,255,.07)}
 .res li b{font-weight:600}.res small{display:block;color:var(--mute);font-size:13px}
 .res img{width:44px;height:44px;border-radius:4px;flex:none}
+.res li.typed{color:var(--lime);font-weight:600;font-size:15px;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 12px 12px;margin-top:4px}
 .empty{color:var(--mute);font-size:14px;padding:12px 14px}
 .age{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:40px}
 .age button{width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font:400 30px var(--b);cursor:pointer;flex:none}
@@ -322,11 +323,13 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-agego]")&&S[S.c
 document.addEventListener("change",e=>{if(e.target.id==="bd"){const d=new Date(e.target.value+"T12:00");if(isNaN(d))return;const m=d.getMonth()+1,day=d.getDate(),cut=[20,19,21,20,21,21,23,23,23,23,22,22],i=(day>=cut[m-1]?m:m-1+12)%12;S.me_sign=SIGNS[[9,10,11,0,1,2,3,4,5,6,7,8][i]][0];pressed("me_sign");save();toast(`You're a ${S.me_sign}`);setTimeout(advance,500)}});
 function wireSearch(id,type){const q=$("in_"+id),list=$("ls_"+id);let t=null,seq=0,items=[],idx=-1;
  const row=it=>type==="song"?`${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span><b>${esc(it.title)}</b><small>${esc(it.artist)}</small></span>`:`<span><b>${esc(it.name)}</b><small>${esc([it.region,it.country].filter(Boolean).join(", "))}</small></span>`;
- const draw=()=>{list.innerHTML=items.length?items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join(""):(q.value.trim().length>1?`<li class="empty" aria-disabled="true">${type==="song"?"Nothing found. Press Enter to use what you typed.":"No city found. Try the English name."}</li>`:"")};
+ const typed=()=>type==="song"&&q.value.trim().length>1?`<li class="typed" role="option" data-typed>Can’t find it? Use “${esc(q.value.trim())}”</li>`:"";
+ const draw=()=>{list.innerHTML=items.length?items.map((it,i)=>`<li role="option" aria-selected="${i===idx}" data-i="${i}">${row(it)}</li>`).join("")+typed():(q.value.trim().length>1?(type==="song"?typed():`<li class="empty" aria-disabled="true">No city found. Try the English name.</li>`):"")};
+ const useTyped=()=>{const v=q.value.trim();if(!v)return;S[id]={title:v,artist:"",art:""};save();q.blur();setTimeout(advance,150)};
  const pick=i=>{const it=items[i];if(!it)return;S[id]=it;save();q.blur();setTimeout(advance,150)};
  q.addEventListener("input",()=>{clearTimeout(t);const v=q.value.trim();if(v.length<2){items=[];draw();return}t=setTimeout(async()=>{const my=++seq;try{const d=await (await fetch(`/api/search?type=${type}&q=${encodeURIComponent(v)}`)).json();if(my===seq){items=d.results||[];idx=-1;draw()}}catch(e){}},180)});
- q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);draw();e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();if(items.length)pick(Math.max(0,idx));else if(type==="song"&&q.value.trim()){S[id]={title:q.value.trim(),artist:"",art:""};save();advance()}}});
- list.addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)pick(+li.dataset.i)});
+ q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);draw();e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();if(items.length)pick(Math.max(0,idx));else if(type==="song"&&q.value.trim())useTyped()}});
+ list.addEventListener("click",e=>{if(e.target.closest("li[data-typed]")){useTyped();return}const li=e.target.closest("li[data-i]");if(li)pick(+li.dataset.i)});
 }
 
 // ---------- card + values
