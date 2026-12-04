@@ -82,6 +82,14 @@ async function stats() {
 export async function GET(request) {
   const u = new URL(request.url);
   if (u.searchParams.get("stats") && process.env.STATS_KEY && u.searchParams.get("stats") === process.env.STATS_KEY) return json(await stats(), 200, { "cache-control": "no-store" });
+  if (u.searchParams.get("backfill") && process.env.STATS_KEY && u.searchParams.get("backfill") === process.env.STATS_KEY) {
+    const ids = (await cmd("SMEMBERS", "all")).slice(0, 5000);
+    const rows = await pipe(ids.map(i => ["HGET", `u:${i}`, "d"]));
+    const ops = [];
+    rows.forEach((r, k) => { try { const e = JSON.parse(r); if (e?.twin?.city?.id) ops.push(["SADD", `t:${e.twin.city.id}`, ids[k]]); } catch {} });
+    for (let i = 0; i < ops.length; i += 200) await pipe(ops.slice(i, i + 200));
+    return json({ indexed: ops.length }, 200, { "cache-control": "no-store" });
+  }
   if (!dbReady) return json({ count: 0 }, 200);
   if (Date.now() - countCache.at > 60_000) {
     try { countCache = { n: await cmd("SCARD", "all"), at: Date.now() }; } catch {}
@@ -113,7 +121,7 @@ export async function POST(request) {
   if (body.action === "delete") {
     const p = await owned(body.id, body.token);
     if (!p) return json({ error: "Not found" }, 404);
-    await pipe([["DEL", `u:${body.id}`], ["SREM", `c:${p.d?.me?.city?.id}`, body.id], ["SREM", "all", body.id]]).catch(() => {});
+    await pipe([["DEL", `u:${body.id}`], ["SREM", `c:${p.d?.me?.city?.id}`, body.id], ["SREM", `t:${p.d?.twin?.city?.id}`, body.id], ["SREM", "all", body.id]]).catch(() => {});
     countCache.at = 0;
     return json({ ok: true });
   }
@@ -132,18 +140,21 @@ export async function POST(request) {
   else { id = randomUUID(); token = randomBytes(24).toString("base64url"); }
 
   const entry = { id, me, twin, song, genre, artists, contact, at: Date.now() };
-  const ops = [["HSET", `u:${id}`, "d", JSON.stringify(entry), "h", sha(token)], ["SADD", `c:${me.city.id}`, id], ["SADD", "all", id]];
+  const ops = [["HSET", `u:${id}`, "d", JSON.stringify(entry), "h", sha(token)], ["SADD", `c:${me.city.id}`, id], ["SADD", `t:${twin.city.id}`, id], ["SADD", "all", id]];
   if (old && old.d?.me?.city?.id && old.d.me.city.id !== me.city.id) ops.push(["SREM", `c:${old.d.me.city.id}`, id]);
+  if (old && old.d?.twin?.city?.id && old.d.twin.city.id !== twin.city.id) ops.push(["SREM", `t:${old.d.twin.city.id}`, id]);
   await pipe(ops);
   if (!old) countCache.at = 0;
 
   const ids = (await cmd("SMEMBERS", `c:${twin.city.id}`)).filter(x => x !== id).slice(0, 500);
   const people = await loadUsers(ids);
 
-  const matches = [], toNotify = [];
+  const matches = [], toNotify = [], near = [];
   for (const o of people) {
     if (!o.me || !o.twin || o.id === id) continue;
     const fwd = compare(twin, o.me);
+    // "near twins": in your twin's city, off by two details. No contact, ever.
+    if (fwd.miss.length === 2) { near.push({ me: o.me, song: o.song || null, genre: o.genre || null, off: fwd.miss, score: fwd.hit.length }); continue; }
     if (fwd.miss.length > 1) continue;
     const back = o.twin.city?.id === me.city.id ? compare(o.twin, me) : { hit: [], miss: ["city"] };
     let shared = null; // twins see the same shared genre and artist count
@@ -160,7 +171,18 @@ export async function POST(request) {
     });
   }
   matches.sort((a, b) => b.score - a.score);
+  near.sort((a, b) => b.score - a.score);
+
+  // people whose twin lives in YOUR city, and how many of them describe someone like you
+  let looking = 0, forYou = 0;
+  try {
+    const lids = (await cmd("SMEMBERS", `t:${me.city.id}`)).filter(x => x !== id).slice(0, 500);
+    const lp = await loadUsers(lids);
+    looking = lp.length;
+    forYou = lp.filter(o => o.twin && compare(o.twin, me).miss.length <= 2).length;
+  } catch {}
   const label = [me.city.name, me.city.country].filter(Boolean).join(", ");
   await Promise.allSettled(toNotify.slice(0, 10).map(oid => Promise.race([notify(oid, id, label), new Promise(r => setTimeout(r, 4000))])));
-  return json({ id, token, matches: matches.slice(0, 20).map(({ score, ...m }) => m), inCity: people.length });
+  return json({ id, token, matches: matches.slice(0, 20).map(({ score, ...m }) => m), inCity: people.length,
+    near: near.slice(0, 3).map(({ score, ...m }) => m), looking, forYou });
 }

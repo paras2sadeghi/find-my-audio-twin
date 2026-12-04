@@ -100,6 +100,11 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 va
 .res li:hover,.res li[aria-selected=true]{background:rgba(255,255,255,.07)}
 .res li b{font-weight:600}.res small{display:block;color:var(--mute);font-size:13px}
 .res img{width:44px;height:44px;border-radius:4px;flex:none}
+.look{margin:18px 0 0;padding:14px 16px;border-radius:16px;background:rgba(167,160,255,.12);border:1px solid rgba(167,160,255,.28);font-size:15.5px;line-height:1.4;text-align:left}.look b{color:var(--lime)}
+.near{list-style:none;margin:10px 0 6px;padding:0;text-align:left;display:grid;gap:8px}
+.near li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.near img,.near i{width:46px;height:46px;border-radius:8px;flex:none;background:linear-gradient(140deg,#a7a0ff,#3a3550)}
+.near b{font-weight:600;font-size:15px}.near small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.near em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;color:#121212;background:var(--lime);padding:2px 8px;border-radius:999px}
 .res li.typed{color:var(--lime);font-weight:600;font-size:15px;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 12px 12px;margin-top:4px}
 .empty{color:var(--mute);font-size:14px;padding:12px 14px}
 .age{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:40px}
@@ -422,6 +427,11 @@ async function find(){if(S.cur==="contact"&&!okHandle()){$("fmsg").textContent="
 const APPS={ig:["Instagram",h=>"https://instagram.com/"+h],tt:["TikTok",h=>"https://www.tiktok.com/@"+h],sc:["Snapchat",h=>"https://www.snapchat.com/add/"+h],x:["X",h=>"https://x.com/"+h]};
 function contactLink(c){if(!c)return null;const m=String(c).match(/^(ig|tt|sc|x):([A-Za-z0-9._]{2,30})$/);return m?{app:APPS[m[1]][0],h:m[2],url:APPS[m[1]][1](m[2])}:{h:c}}
 function notifBtn(){return S.push?`<button class="notif on" id="notif" disabled>🔔 We'll notify you when your twin shows up</button>`:`<button class="notif" id="notif">🔔 Notify me when my twin shows up</button>`}
+const OFF={age:"age",sign:"sign",time:"listening time",year:"years on Spotify"};
+function nearHTML(d){let h="";const mc=esc(S.me_city?.name||"your city"),tc=esc(S.tw_city?.name||"their city");
+ if(d.looking)h+=`<p class="look"><b>${d.looking}</b> ${d.looking===1?"person is":"people are"} looking for their twin in ${mc}${d.forYou?`, and <b>${d.forYou}</b> of them ${d.forYou===1?"describes":"describe"} someone a lot like you`:""}.</p>`;
+ if(d.near&&d.near.length){h+=`<p class="k" style="margin-top:22px">Near twins in ${tc}</p><ul class="near">`+d.near.map(n=>{const p=n.me;return `<li>${n.song&&n.song.art?`<img src="${esc(n.song.art)}" alt="">`:`<i></i>`}<span><b>${esc(p.age)} · ${esc(p.sign)}${p.time?` · ${esc(p.time.toLowerCase())}`:""}</b><small>${n.song?`♫ ${esc(n.song.title)}${n.song.artist?` – ${esc(n.song.artist)}`:""}`:"No song yet"}</small><em>Off by ${esc(n.off.map(o=>OFF[o]||o).join(" & "))}</em></span></li>`}).join("")+`</ul><p class="sub" style="font-size:14px">Not quite your twin, but close. If your card was a little off, check it and try again.</p>`}
+ return h}
 function render(d){const best=d.matches[0],top=best?.level||0;let h="";if(top>=2)setTimeout(confetti,600);
  if(best&&top>=2){const p=best.me;
   h=`<p class="k rv">It's a match</p><h2 class="H H1 rv" style="margin-top:8px">How you're connected</h2><p class="sub">Your audio twin is close to <b style="color:#fff">${esc(cityLabel(p.city))}</b>. ${esc(p.age)}, ${esc(p.sign)}${p.time?`, listens in the ${esc(p.time.toLowerCase())}`:""}.</p>`;
@@ -429,7 +439,7 @@ function render(d){const best=d.matches[0],top=best?.level||0;let h="";if(top>=2
   h+=ct?(ct.url?`<a class="say" href="${esc(ct.url)}" target="_blank" rel="noopener">Say hi <b>@${esc(ct.h)}</b><i>${esc(ct.app)} ↗</i></a>`:`<button class="say" data-copy="${esc(ct.h)}">Say hi <b>${esc(ct.h)}</b><i>Copy</i></button>`):`<p class="sub">They haven't left a handle yet. Check back soon.</p>`;
  }else if(best){h=`<h2 class="H H1">Someone's close</h2><p class="sub">A listener in <b style="color:#fff">${esc(cityLabel(best.me.city))}</b> fits your twin's card, but their card doesn't describe you yet.</p>`}
  else{const cn=esc(S.tw_city?.name||"their city");h=`<h2 class="H H1">You're on the map</h2><p class="sub">Your twin hasn't posted yet${d.inCity?`. ${d.inCity} ${d.inCity===1?"person":"people"} from ${cn} ${d.inCity===1?"is":"are"} already here`:""}. Share your story so they find you, and turn on alerts so you know the moment they show up.</p>`}
- if(!(best&&top>=2))h+=notifBtn();
+ if(!(best&&top>=2))h+=nearHTML(d)+notifBtn();
  h+=`<p><button class="lnk" id="recheck">Check again</button></p>`;
  $("rBody").innerHTML=h;$("recheck").addEventListener("click",find);const nb=$("notif");if(nb&&!S.push)nb.addEventListener("click",enablePush);makeStory()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied")}catch(x){toast(b.dataset.copy)}});
