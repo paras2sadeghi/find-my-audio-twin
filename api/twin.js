@@ -30,6 +30,18 @@ async function notify(otherId, fromId, city) {
   await cmd("HSET", `u:${otherId}`, "seen", JSON.stringify([...u.seen, fromId].slice(-50))).catch(() => {});
 }
 
+async function pushTo(u, uid, payload) {
+  if (!PUSH_OK || !u?.sub) return;
+  try { await webpush.sendNotification(u.sub, JSON.stringify(payload), { TTL: 60 * 60 * 24 * 7 }); }
+  catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await cmd("HDEL", `u:${uid}`, "sub").catch(() => {}); }
+}
+// does `seeker`'s twin card describe `p` (same city, or same country when one side only gave a country)?
+function describes(seekerTwin, p) {
+  const a = seekerTwin.city, b = p.city;
+  const place = a.id === b.id || ((isCountryLevel(a) || isCountryLevel(b)) && norm(a.country) === norm(b.country));
+  return place && compare(seekerTwin, p).miss.length <= 2;
+}
+
 async function person(p, needTime) {
   if (!p || typeof p !== "object") return null;
   let city = cleanCity(p.city);
@@ -55,7 +67,7 @@ async function getUser(id) {
   const a = await cmd("HGETALL", `u:${id}`);
   if (!a || !a.length) return null;
   const o = {}; for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1];
-  try { o.d = o.d ? JSON.parse(o.d) : null; o.sub = o.sub ? JSON.parse(o.sub) : null; o.seen = o.seen ? JSON.parse(o.seen) : []; } catch { return null; }
+  try { o.d = o.d ? JSON.parse(o.d) : null; o.sub = o.sub ? JSON.parse(o.sub) : null; o.seen = o.seen ? JSON.parse(o.seen) : []; o.waves = o.waves ? JSON.parse(o.waves) : []; } catch { return null; }
   return o;
 }
 async function owned(id, token) {
@@ -120,6 +132,23 @@ export async function POST(request) {
     const e = p.d;
     if (!e) return json({ error: "Not found" }, 404);
     return json({ entry: { me: e.me, twin: e.twin, song: e.song, genre: e.genre, artists: e.artists, contact: e.contact }, push: !!p.sub });
+  }
+  if (body.action === "wave") {
+    // "That's me": share MY handle with someone whose twin card describes me
+    if (limited(request, "wave", 10, 60_000)) return json({ error: "Slow down a little 🙂" }, 429);
+    const p = await owned(body.id, body.token);
+    if (!p?.d) return json({ error: "Save your cards first." }, 404);
+    if (!p.d.contact) return json({ error: "Add your @ first so they can say hi." }, 400);
+    const to = String(body.to || "");
+    if (to === body.id) return json({ error: "That's you!" }, 400);
+    const t = await getUser(to);
+    if (!t?.d?.twin || !describes(t.d.twin, p.d.me)) return json({ error: "Couldn't send that one." }, 404);
+    if (!t.waves.some(w => w.from === body.id)) {
+      const w = { from: body.id, contact: p.d.contact, me: { city: { name: p.d.me.city.name, country: p.d.me.city.country }, age: p.d.me.age, sign: p.d.me.sign }, song: p.d.song || null, at: Date.now() };
+      await cmd("HSET", `u:${to}`, "waves", JSON.stringify([...t.waves, w].slice(-20)));
+      await pushTo(t, to, { title: "Your Audio Twin found you 👋", body: `Someone in ${p.d.me.city.name} says they're your twin. Tap to say hi.`, url: "/?match=1" });
+    }
+    return json({ ok: true });
   }
   if (body.action === "delete") {
     const p = await owned(body.id, body.token);
@@ -193,10 +222,13 @@ export async function POST(request) {
     const fy = lp.filter(o => o.twin).map(o => ({ o, c: compare(o.twin, me) })).filter(x => x.c.miss.length <= 2).sort((a, b) => a.c.miss.length - b.c.miss.length);
     forYou = fy.length;
     // who is looking for someone like you: their own card only, never their contact
-    seekers = fy.slice(0, 3).map(({ o, c }) => ({ me: { city: { name: o.me.city.name, country: o.me.city.country }, age: o.me.age, sign: o.me.sign, time: o.me.time || null }, song: o.song || null, off: c.miss }));
+    const top = fy.slice(0, 3);
+    const wv = top.length ? await pipe(top.map(({ o }) => ["HGET", `u:${o.id}`, "waves"])) : [];
+    seekers = top.map(({ o, c }, i) => ({ ref: o.id, waved: (() => { try { return JSON.parse(wv[i] || "[]").some(w => w.from === id); } catch { return false; } })(), me: { city: { name: o.me.city.name, country: o.me.city.country }, age: o.me.age, sign: o.me.sign, time: o.me.time || null }, song: o.song || null, off: c.miss }));
   } catch {}
   const label = [me.city.name, me.city.country].filter(Boolean).join(", ");
   await Promise.allSettled(toNotify.slice(0, 10).map(oid => Promise.race([notify(oid, id, label), new Promise(r => setTimeout(r, 4000))])));
   return json({ id, token, matches: matches.slice(0, 20).map(({ score, ...m }) => m), inCity: people.length,
-    near: near.slice(0, 3).map(({ score, ...m }) => m), looking, forYou, seekers });
+    near: near.slice(0, 3).map(({ score, ...m }) => m), looking, forYou, seekers,
+    waves: (old?.waves || []).slice(-5).reverse().map(({ from, ...w }) => w) });
 }
