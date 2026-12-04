@@ -102,10 +102,16 @@ export async function GET(request) {
     const rows = await pipe(ids.flatMap(i => [["HGET", `u:${i}`, "d"], ["HGET", `u:${i}`, "sub"], ["HGET", `u:${i}`, "nudged"]]));
     const people = ids.map((i, k) => { try { return { id: i, d: JSON.parse(rows[k * 3]), sub: rows[k * 3 + 1] ? JSON.parse(rows[k * 3 + 1]) : null, nudged: !!rows[k * 3 + 2] }; } catch { return null; } }).filter(x => x?.d?.me && x?.d?.twin);
     let described = 0, reachable = 0, sent = 0;
+    const groups = { strong: 0, close: 0, cityOnly: 0 }, list = [];
     for (const p of people) {
       const by = people.filter(o => o.id !== p.id && describes(o.d.twin, p.d.me));
       if (!by.length) continue;
       described++;
+      const best = Math.min(...by.map(o => compare(o.d.twin, p.d.me).miss.length));
+      const g = best === 0 ? "strong" : best === 1 ? "close" : "cityOnly";
+      groups[g]++;
+      if (g !== "cityOnly") list.push({ level: g, contact: p.d.contact || "", city: p.d.me.city?.name || "", lookingForThem: by.length });
+      if (g === "cityOnly") continue;
       if (!p.sub || p.nudged) continue;
       reachable++;
       if (!dry) {
@@ -113,7 +119,9 @@ export async function GET(request) {
         await cmd("HSET", `u:${p.id}`, "nudged", "1"); sent++;
       }
     }
-    return json({ people: people.length, described, withAlerts: reachable, sent, dry }, 200, { "cache-control": "no-store" });
+    const out = { people: people.length, described, ...groups, withAlerts: reachable, sent, dry };
+    if (u.searchParams.get("list") === "1") out.list = list.sort((a, b) => (a.level > b.level ? -1 : 1));
+    return json(out, 200, { "cache-control": "no-store" });
   }
   if (u.searchParams.get("backfill") && process.env.STATS_KEY && u.searchParams.get("backfill") === process.env.STATS_KEY) {
     const ids = (await cmd("SMEMBERS", "all")).slice(0, 5000);
