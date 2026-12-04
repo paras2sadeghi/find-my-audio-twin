@@ -111,7 +111,8 @@ export async function GET(request) {
       const g = best === 0 ? "strong" : best === 1 ? "close" : "cityOnly";
       groups[g]++;
       if (g !== "cityOnly") list.push({ level: g, contact: p.d.contact || "", city: p.d.me.city?.name || "", lookingForThem: by.length,
-        seekers: by.map(o => ({ contact: o.d.contact || "", from: o.d.me?.city?.name || "", off: compare(o.d.twin, p.d.me).miss })).sort((a, b) => a.off.length - b.off.length) });
+        seekers: by.map(o => ({ contact: o.d.contact || "", from: o.d.me?.city?.name || "", off: compare(o.d.twin, p.d.me).miss,
+          card: { city: o.d.twin.city?.name, country: o.d.twin.city?.country, age: o.d.twin.age, sign: o.d.twin.sign, time: o.d.twin.time, year: o.d.twin.year, song: o.d.song ? `${o.d.song.title} – ${o.d.song.artist}` : null } })).sort((a, b) => a.off.length - b.off.length) });
       if (g === "cityOnly") continue;
       if (!p.sub || p.nudged) continue;
       reachable++;
