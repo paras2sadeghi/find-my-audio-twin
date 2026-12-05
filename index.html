@@ -147,7 +147,7 @@ div.st{cursor:default}
 .gift small{display:block;color:var(--mute);font-size:12px}.gift b{font-weight:600;font-size:15px}
 .hint{font-size:13px;color:rgba(255,255,255,.42);margin-top:22px}
 .plat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}.plat button{font:600 14px var(--b);color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 14px;cursor:pointer}.plat button.on{background:var(--lime);color:#121212;border-color:var(--lime)}
-.hwrap{position:relative;display:block}.hwrap span{position:absolute;left:22px;top:50%;transform:translateY(-50%);color:var(--mute);font:500 18px var(--b);pointer-events:none}.hwrap .search{padding-left:42px}
+.hwrap{position:relative;display:block}.emw{margin-top:12px}.emw span{display:flex}.emh{font:400 13px/1.4 var(--b);color:var(--mute);margin:10px 6px 0;text-align:left}.hwrap span{position:absolute;left:22px;top:50%;transform:translateY(-50%);color:var(--mute);font:500 18px var(--b);pointer-events:none}.hwrap .search{padding-left:42px}
 .notif{margin:22px auto 0;display:flex;align-items:center;gap:10px;justify-content:center;font:700 15px var(--b);color:#121212;background:var(--lime);border:0;border-radius:999px;padding:14px 22px;cursor:pointer;box-shadow:0 0 30px rgba(205,245,100,.35)}.notif.on{background:rgba(205,245,100,.14);color:var(--lime);box-shadow:none}
 #a2hs img.appi{width:72px!important;height:72px!important;max-height:none!important;border-radius:18px;margin:0 auto 10px;display:block;box-shadow:none}
 .steps{text-align:left;max-width:300px;margin:6px auto 0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:12px 0;color:#fff;font-size:15px;line-height:1.4}.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#121212;font-weight:700;display:grid;place-items:center;font-size:13px}
@@ -226,7 +226,8 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var
  <section class="pg" data-id="contact">
   <h2 class="H H2 rv">Where can your twin say hi?</h2><p class="sub">Only shown to someone whose card matches yours both ways.</p>
   <div class="ans"><div class="plat rv" id="plat" role="radiogroup" aria-label="App"><button type="button" data-p="ig" class="on">Instagram</button><button type="button" data-p="tt">TikTok</button><button type="button" data-p="sc">Snapchat</button><button type="button" data-p="x">X</button></div>
-  <label class="hwrap"><span>@</span><input class="search" id="contact" maxlength="31" placeholder="yourhandle" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your username"></label></div>
+  <label class="hwrap"><span>@</span><input class="search" id="contact" maxlength="31" placeholder="yourhandle" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your username"></label>
+  <label class="hwrap emw"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></span><input class="search" id="email" type="email" maxlength="120" placeholder="email (optional)" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email for twin alerts"></label><p class="emh">Get an email when your twin shows up. Never shown to anyone, no spam.</p></div>
   <div class="mine" id="mine" hidden><span>You</span><button type="button" data-goto="me_city" id="m_city"></button><button type="button" data-goto="me_age" id="m_age"></button><button type="button" data-goto="me_sign" id="m_sign"></button></div>
   <p class="msg" id="fmsg" role="status"></p>
  </section>
@@ -351,13 +352,14 @@ function paintCard(){const set=(id,v,ph="Tap to add")=>{const e=$(id);e.textCont
 // ---------- state
 const KEYS=["plat","push","tw_city","tw_age","tw_sign","tw_time","tw_year","me_city","me_age","me_sign","song","id","token","cur"];
 const LS="fmat7";
-function save(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);o.contact=$("contact").value.trim();localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
-function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(!o)return null;KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});$("contact").value=o.contact||"";return o}catch(e){return null}}
+function save(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);o.contact=$("contact").value.trim();o.email=$("email").value.trim();localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(!o)return null;KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});$("contact").value=o.contact||"";$("email").value=o.email||"";return o}catch(e){return null}}
 $("contact").addEventListener("input",()=>{const v=$("contact").value.replace(/\s/g,"").replace(/^@+/,"");if(v!==$("contact").value)$("contact").value=v;$("fmsg").textContent="";save()});
+$("email").addEventListener("input",()=>{$("fmsg").textContent="";save()});$("email").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("email").blur()}});
 const setPlat=p=>{S.plat=p;document.querySelectorAll("#plat button").forEach(b=>{b.classList.toggle("on",b.dataset.p===p);b.setAttribute("aria-checked",b.dataset.p===p)})};
 $("plat").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setPlat(b.dataset.p);save();$("contact").focus()}});
 const handle=()=>$("contact").value.trim().replace(/^@+/,""),okHandle=()=>/^[A-Za-z0-9._]{2,30}$/.test(handle());
-const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign},song:S.song,contact:okHandle()?S.plat+":"+handle():"",id:S.id,token:S.token});
+const payload=()=>({twin:{city:S.tw_city,age:S.tw_age,sign:S.tw_sign,time:S.tw_time,year:S.tw_year},me:{city:S.me_city,age:S.me_age,sign:S.me_sign},song:S.song,contact:okHandle()?S.plat+":"+handle():"",email:$("email").value.trim(),id:S.id,token:S.token});
 
 // ---------- navigation
 const REQ={tw_city:()=>!!S.tw_city,tw_age:()=>!!S.tw_age,tw_sign:()=>!!S.tw_sign,tw_time:()=>!!S.tw_time,me_city:()=>!!S.me_city,me_age:()=>!!S.me_age,me_sign:()=>!!S.me_sign};
@@ -429,6 +431,7 @@ function alertMsg(m){const f=$("fmsg");if(f)f.textContent=m;const r=document.cre
 async function call(body){const r=await fetch("/api/twin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}
 async function find(){if(S.cur==="contact"&&!okHandle()){$("fmsg").textContent="Add your username so your twin can say hi.";$("contact").focus();return}
+ const ev=$("email").value.trim();if(S.cur==="contact"&&ev&&!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(ev)){$("fmsg").textContent="That email looks a little off.";$("email").focus();return}
  const c=$("cta");c.disabled=true;const old=c.textContent;c.textContent="Searching…";
  try{const d=await call(payload());S.id=d.id;S.token=d.token;go("result");render(d);loadCount()}
  catch(e){if(S.cur==="result")toast(e.message);else $("fmsg").textContent=e.message}
@@ -516,7 +519,7 @@ async function fromLink(){const m=location.search.match(/[?&]r=([0-9a-f-]{36})\.
  history.replaceState(null,"","/");if(S.id===m[1])return false;
  try{const d=await call({action:"get",id:m[1],token:m[2]});const e=d.entry;S.id=m[1];S.token=m[2];
   Object.assign(S,{tw_city:e.twin.city,tw_age:String(e.twin.age),tw_sign:e.twin.sign,tw_time:e.twin.time||"",tw_year:e.twin.year?String(e.twin.year):"",me_city:e.me.city,me_age:String(e.me.age),me_sign:e.me.sign,song:e.song||null,push:d.push?1:0});
-  const ct=contactLink(e.contact);if(ct&&ct.url){setPlat(Object.keys(APPS).find(k=>APPS[k][0]===ct.app));$("contact").value=ct.h}save();return true}catch(x){return false}}
+  const ct=contactLink(e.contact);if(ct&&ct.url){setPlat(Object.keys(APPS).find(k=>APPS[k][0]===ct.app));$("contact").value=ct.h}$("email").value=e.email||"";save();return true}catch(x){return false}}
 if(/[?&]match=1/.test(location.search))history.replaceState(null,"","/");
 const saved=restore();setPlat(S.plat||"ig");{const o=saved&&saved.contact;if(o&&/^(ig|tt|sc|x):/.test(o)){}}loadCount();
 fromLink().then(moved=>{

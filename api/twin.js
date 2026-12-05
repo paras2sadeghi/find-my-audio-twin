@@ -1,5 +1,5 @@
 import { cmd, pipe, dbReady } from "../lib/db.js";
-import { randomUUID, randomBytes } from "node:crypto";
+import { randomUUID, randomBytes, createHmac } from "node:crypto";
 import webpush from "web-push";
 import { SIGNS, TIMES, sha, norm, str, json, limited, geocode, cleanCity, cleanSong, isCountryLevel } from "../lib/core.js";
 const cKey = c => `k:${norm(c?.country)}`, ckKey = c => `kc:${norm(c?.country)}`;
@@ -8,6 +8,29 @@ const MAX_YEAR = new Date().getFullYear();
 const PUSH_OK = !!(process.env.VAPID_PUBLIC && process.env.VAPID_PRIVATE);
 if (PUSH_OK) webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:hello@parastoo.studio", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
 const PLAT = { ig: 1, tt: 1, sc: 1, x: 1 };
+// ---- email alerts (Resend). Off until RESEND_API_KEY is set.
+const MAIL_OK = !!process.env.RESEND_API_KEY;
+const MAIL_FROM = process.env.MAIL_FROM || "Find My Audio Twin <twin@mail.parastoo.studio>";
+const SITE = "https://audiotwins.vercel.app";
+const cleanEmail = v => { const s = String(v || "").trim().toLowerCase(); return s.length <= 120 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(s) ? s : ""; };
+const unsubTok = id => createHmac("sha256", process.env.STATS_KEY || "audiotwin").update("unsub:" + id).digest("base64url").slice(0, 24);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+async function mailTo(u, uid, subject, line) {
+  if (!MAIL_OK || !u?.em) return false;
+  const unsub = `${SITE}/api/twin?unsub=${uid}&k=${unsubTok(uid)}`;
+  const html = `<div style="background:#121212;padding:40px 24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#fff"><div style="max-width:460px;margin:0 auto">
+<p style="color:#cdf564;font-size:14px;font-weight:600;margin:0 0 28px">● Find My Audio Twin</p>
+<h1 style="font-size:30px;line-height:1.15;margin:0 0 14px;letter-spacing:-.5px">${esc(subject)}</h1>
+<p style="font-size:17px;line-height:1.5;color:#cfcfcf;margin:0 0 28px">${esc(line)}</p>
+<a href="${SITE}/?match=1" style="display:inline-block;background:#cdf564;color:#121212;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:40px">Open the app</a>
+<p style="font-size:12px;color:#777;margin:36px 0 0">You asked to hear when your twin shows up. <a href="${unsub}" style="color:#a7a0ff">Stop these emails</a></p></div></div>`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(4000),
+      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: MAIL_FROM, to: [u.em], subject, html, text: `${subject}\n\n${line}\n\nOpen the app: ${SITE}/?match=1\n\nStop these emails: ${unsub}`, headers: { "List-Unsubscribe": `<${unsub}>` } }) });
+    return r.ok;
+  } catch { return false; }
+}
 function cleanContact(v) {
   const s = str(v, 80); if (!s) return "";
   const m = s.match(/^(ig|tt|sc|x):@?([A-Za-z0-9._]{2,30})$/);
@@ -21,12 +44,16 @@ function cleanSub(sub) {
 }
 // tell someone their twin just showed up (once per pair)
 async function notify(otherId, fromId, city) {
-  if (!PUSH_OK) return;
   const u = await getUser(otherId);
-  if (!u || !u.sub || u.seen.includes(fromId)) return;
-  const payload = JSON.stringify({ title: "Your Audio Twin just showed up 🎧", body: `Someone near ${city} matches your card. Tap to say hi.`, url: "/?match=1" });
-  try { await webpush.sendNotification(u.sub, payload, { TTL: 60 * 60 * 24 * 7 }); }
-  catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await cmd("HDEL", `u:${otherId}`, "sub").catch(() => {}); else return; }
+  if (!u || (!u.sub && !u.em) || u.seen.includes(fromId)) return;
+  let sent = false;
+  if (PUSH_OK && u.sub) {
+    const payload = JSON.stringify({ title: "Your Audio Twin just showed up 🎧", body: `Someone near ${city} matches your card. Tap to say hi.`, url: "/?match=1" });
+    try { await webpush.sendNotification(u.sub, payload, { TTL: 60 * 60 * 24 * 7 }); sent = true; }
+    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await cmd("HDEL", `u:${otherId}`, "sub").catch(() => {}); }
+  }
+  if (await mailTo(u, otherId, "Your Audio Twin just showed up 🎧", `Someone near ${city} matches your Spotify Wrapped twin card, both ways. Open the app to see their @ and say hi.`)) sent = true;
+  if (!sent) return;
   await cmd("HSET", `u:${otherId}`, "seen", JSON.stringify([...u.seen, fromId].slice(-50))).catch(() => {});
 }
 
@@ -94,6 +121,11 @@ async function stats() {
 }
 export async function GET(request) {
   const u = new URL(request.url);
+  if (u.searchParams.get("unsub")) {
+    const id = u.searchParams.get("unsub");
+    if (/^[0-9a-f-]{36}$/.test(id) && u.searchParams.get("k") === unsubTok(id)) await cmd("HDEL", `u:${id}`, "em").catch(() => {});
+    return new Response(`<!doctype html><meta name=viewport content="width=device-width"><body style="background:#121212;color:#fff;font:17px -apple-system,Helvetica,sans-serif;display:grid;place-items:center;height:90vh;text-align:center"><div><p style="color:#cdf564;font-weight:600">● Find My Audio Twin</p><h2>Done, no more emails.</h2><p style="color:#aaa">Your card is still on the app.</p></div>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
   if (u.searchParams.get("stats") && process.env.STATS_KEY && u.searchParams.get("stats") === process.env.STATS_KEY) return json(await stats(), 200, { "cache-control": "no-store" });
   if (u.searchParams.get("nudge") && process.env.STATS_KEY && u.searchParams.get("nudge") === process.env.STATS_KEY) {
     // one-off: tell people with alerts on that someone's twin card describes them. dry=1 only counts.
@@ -114,10 +146,12 @@ export async function GET(request) {
         seekers: by.map(o => ({ contact: o.d.contact || "", from: o.d.me?.city?.name || "", off: compare(o.d.twin, p.d.me).miss,
           card: { city: o.d.twin.city?.name, country: o.d.twin.city?.country, age: o.d.twin.age, sign: o.d.twin.sign, time: o.d.twin.time, year: o.d.twin.year, song: o.d.song ? `${o.d.song.title} – ${o.d.song.artist}` : null } })).sort((a, b) => a.off.length - b.off.length) });
       if (g === "cityOnly") continue;
-      if (!p.sub || p.nudged) continue;
+      const em = await cmd("HGET", `u:${p.id}`, "em").catch(() => null);
+      if ((!p.sub && !em) || p.nudged) continue;
       reachable++;
       if (!dry) {
         await pushTo(p, p.id, { title: "Someone described you 👀", body: `${by.length === 1 ? "Someone" : by.length + " people"} on Audio Twin Finder described someone just like you. Tap to see if it's your twin.`, url: "/?match=1" });
+        await mailTo({ em }, p.id, "Someone's looking for you 👀", `A Spotify Wrapped twin card on the app sounds a lot like you. Open the app, check your result and tap "That's me" if it's you.`);
         await cmd("HSET", `u:${p.id}`, "nudged", "1"); sent++;
       }
     }
@@ -161,7 +195,7 @@ export async function POST(request) {
     if (!p) return json({ error: "Not found" }, 404);
     const e = p.d;
     if (!e) return json({ error: "Not found" }, 404);
-    return json({ entry: { me: e.me, twin: e.twin, song: e.song, genre: e.genre, artists: e.artists, contact: e.contact }, push: !!p.sub });
+    return json({ entry: { me: e.me, twin: e.twin, song: e.song, genre: e.genre, artists: e.artists, contact: e.contact, email: p.em || "" }, push: !!p.sub });
   }
   if (body.action === "wave") {
     // "That's me": share MY handle with someone whose twin card describes me
@@ -177,6 +211,7 @@ export async function POST(request) {
       const w = { from: body.id, contact: p.d.contact, me: { city: { name: p.d.me.city.name, country: p.d.me.city.country }, age: p.d.me.age, sign: p.d.me.sign }, song: p.d.song || null, at: Date.now() };
       await cmd("HSET", `u:${to}`, "waves", JSON.stringify([...t.waves, w].slice(-20)));
       await pushTo(t, to, { title: "Your Audio Twin found you 👋", body: `Someone in ${p.d.me.city.name} says they're your twin. Tap to say hi.`, url: "/?match=1" });
+      await mailTo(t, to, "Your Audio Twin found you 👋", `Someone in ${p.d.me.city.name} saw your twin card and says it's them. Open the app to see their @ and say hi.`);
     }
     return json({ ok: true });
   }
@@ -196,6 +231,7 @@ export async function POST(request) {
   const genre = str(body.genre, 60) || null;
   const artists = Number.isInteger(+body.artists) && body.artists !== "" && body.artists != null && +body.artists >= 0 && +body.artists <= 100 ? +body.artists : null;
   const contact = cleanContact(body.contact);
+  const email = cleanEmail(body.email);
 
   let id, token, old = null;
   if (body.id && body.token && (old = await owned(body.id, String(body.token)))) { id = body.id; token = String(body.token); }
@@ -203,6 +239,7 @@ export async function POST(request) {
 
   const entry = { id, me, twin, song, genre, artists, contact, at: Date.now() };
   const ops = [["HSET", `u:${id}`, "d", JSON.stringify(entry), "h", sha(token)], ["SADD", `c:${me.city.id}`, id], ["SADD", `t:${twin.city.id}`, id], ["SADD", "all", id]];
+  if (email) ops.push(["HSET", `u:${id}`, "em", email]); else if (old && "email" in body) ops.push(["HDEL", `u:${id}`, "em"]);
   if (me.city.country) ops.push(["SADD", cKey(me.city), id]);
   if (isCountryLevel(me.city)) ops.push(["SADD", ckKey(me.city), id]);
   if (old?.d?.me?.city?.country && norm(old.d.me.city.country) !== norm(me.city.country)) ops.push(["SREM", cKey(old.d.me.city), id], ["SREM", ckKey(old.d.me.city), id]);
