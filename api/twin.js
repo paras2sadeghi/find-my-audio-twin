@@ -66,7 +66,8 @@ async function pushTo(u, uid, payload) {
 function describes(seekerTwin, p) {
   const a = seekerTwin.city, b = p.city;
   const place = a.id === b.id || ((isCountryLevel(a) || isCountryLevel(b)) && norm(a.country) === norm(b.country));
-  return place && compare(seekerTwin, p).miss.length <= 2;
+  const c = compare(seekerTwin, p);
+  return place && c.miss.length <= 2 && !signOff(c);
 }
 
 async function person(p, needTime) {
@@ -88,6 +89,9 @@ function compare(desc, p) {
   if (desc.year && p.year) (desc.year === p.year ? hit : miss).push("year");
   return { hit, miss };
 }
+
+// the star sign is printed on the Wrapped twin card, so it never gets the one-detail slack: a different sign is a different person
+const signOff = c => c.miss.includes("sign");
 
 async function getUser(id) {
   if (!/^[0-9a-f-]{36}$/.test(String(id || ""))) return null;
@@ -115,7 +119,7 @@ async function stats() {
     const A = all[i], B = all[j];
     const ab = B.me.city?.id === A.twin.city?.id ? compare(A.twin, B.me).miss.length : 9;
     const ba = A.me.city?.id === B.twin.city?.id ? compare(B.twin, A.me).miss.length : 9;
-    if (ab <= 1 && ba <= 1) mutual++; else if (ab <= 1 || ba <= 1) oneWay++;
+    if (ab <= 1 && ba <= 1 && !signOff(compare(A.twin, B.me)) && !signOff(compare(B.twin, A.me))) mutual++; else if (ab <= 1 || ba <= 1) oneWay++;
   }
   return { entries: all.length, mutualPairs: mutual, oneWay, topCities: Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8) };
 }
@@ -261,13 +265,13 @@ export async function POST(request) {
     if (!o.me || !o.twin || o.id === id) continue;
     const fwd = compare(twin, o.me);
     // "near twins": in your twin's city, off by two details. No contact, ever.
-    if (fwd.miss.length === 2) { near.push({ me: o.me, song: o.song || null, genre: o.genre || null, off: fwd.miss, score: fwd.hit.length }); continue; }
+    if (fwd.miss.length === 2 || (fwd.miss.length === 1 && signOff(fwd))) { near.push({ me: o.me, song: o.song || null, genre: o.genre || null, off: fwd.miss, score: fwd.hit.length }); continue; }
     if (fwd.miss.length > 1) continue;
     const back = o.twin.city?.id === me.city.id ? compare(o.twin, me) : { hit: [], miss: ["city"] };
     let shared = null; // twins see the same shared genre and artist count
     if (genre && o.genre) shared = norm(genre) === norm(o.genre);
     if (artists != null && o.artists != null) shared = (shared ?? true) && artists === o.artists;
-    const mutual = back.miss.length <= 1 && shared !== false;
+    const mutual = back.miss.length <= 1 && !signOff(back) && shared !== false;
     const level = mutual && !fwd.miss.length && !back.miss.length && shared !== false ? 3 : mutual ? 2 : 1;
     if (mutual) toNotify.push(o.id);
     matches.push({
@@ -286,7 +290,7 @@ export async function POST(request) {
     const lids = (await cmd("SMEMBERS", `t:${me.city.id}`)).filter(x => x !== id).slice(0, 500);
     const lp = await loadUsers(lids);
     looking = lp.length;
-    const fy = lp.filter(o => o.twin).map(o => ({ o, c: compare(o.twin, me) })).filter(x => x.c.miss.length <= 2).sort((a, b) => a.c.miss.length - b.c.miss.length);
+    const fy = lp.filter(o => o.twin).map(o => ({ o, c: compare(o.twin, me) })).filter(x => x.c.miss.length <= 2 && !signOff(x.c)).sort((a, b) => a.c.miss.length - b.c.miss.length);
     forYou = fy.length;
     // who is looking for someone like you: their own card only, never their contact
     const top = fy.slice(0, 3);
